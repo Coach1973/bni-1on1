@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BNI AI 一對一訪談室｜用聊天，完成你的四表一卡</title>
+<meta name="description" content="一位有耐心的 AI 記者，陪你用語音慢慢說出自己的故事，完成四表一卡。">
+<style>
+:root{--bg:#fbf7ef;--card:#fff;--ink:#1d2433;--muted:#5a6275;--brand:#b3261e;--brand2:#14532d;--line:#e3dccb;--focus:#0b57d0;--fs:20px}
+body.hc{--bg:#000;--card:#111;--ink:#fff;--muted:#e6e6e6;--brand:#ffd400;--brand2:#7CFC9a;--line:#fff;--focus:#00e5ff}
+*{box-sizing:border-box}
+html{font-size:var(--fs)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.75}
+a{color:var(--brand)}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px;border-radius:6px}
+.skip{position:absolute;left:-999px;top:0;background:#000;color:#fff;padding:.6rem 1rem;z-index:99}
+.skip:focus{left:8px;top:8px}
+header.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:2px solid var(--line);padding:.5rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+header.top b{font-size:1.05rem}
+.tools{display:flex;gap:.4rem;flex-wrap:wrap}
+button,.btn{font:inherit;cursor:pointer;border:2px solid var(--ink);background:var(--card);color:var(--ink);padding:.45rem .9rem;border-radius:12px;min-height:44px}
+button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+body.hc button.primary{color:#000}
+button:hover{filter:brightness(.95)}
+button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+nav.tabs{display:flex;gap:.4rem;flex-wrap:wrap;padding:.6rem 1rem;background:var(--card);border-bottom:1px solid var(--line)}
+nav.tabs button{border-radius:999px}
+nav.tabs button[aria-selected="true"]{background:var(--brand2);border-color:var(--brand2);color:#fff}
+body.hc nav.tabs button[aria-selected="true"]{color:#000}
+main{max-width:980px;margin:0 auto;padding:1rem}
+section.panel{display:none}
+section.panel.on{display:block}
+h1{font-size:1.9rem;line-height:1.3;margin:.2rem 0}
+h2{font-size:1.45rem;margin:1.6rem 0 .6rem}
+h3{font-size:1.15rem;margin:1rem 0 .3rem}
+.hero{background:linear-gradient(135deg,#7a1712,#b3261e 55%,#d9822b);color:#fff;border-radius:24px;padding:2rem 1.4rem;margin:.6rem 0 1rem}
+body.hc .hero{background:#111;border:3px solid #ffd400}
+.hero p{margin:.4rem 0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:1rem 1.2rem;margin:.8rem 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:.8rem}
+.station{border-left:8px solid var(--brand);}
+.num{display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;margin-right:.4rem}
+body.hc .num{color:#000}
+.muted{color:var(--muted)}
+.quote{border-left:6px solid var(--brand2);padding:.2rem .9rem;margin:.6rem 0;background:rgba(20,83,45,.07);border-radius:0 10px 10px 0}
+.ts{font-size:.8rem;color:var(--muted)}
+textarea{width:100%;font:inherit;padding:.7rem;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);min-height:6rem}
+input[type=text]{font:inherit;width:100%;padding:.55rem;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink)}
+pre.prompt{white-space:pre-wrap;background:#0f172a;color:#e6edf7;padding:1rem;border-radius:14px;max-height:28rem;overflow:auto;font-size:.9rem;line-height:1.6}
+details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:.4rem 1rem;margin:.6rem 0}
+summary{cursor:pointer;font-weight:700;padding:.5rem 0;min-height:44px}
+.badge{display:inline-block;font-size:.8rem;padding:.1rem .6rem;border-radius:999px;background:var(--brand2);color:#fff;margin-left:.4rem}
+body.hc .badge{color:#000}
+.q{display:flex;gap:.6rem;align-items:flex-start;flex-wrap:wrap;margin:.5rem 0}
+.q p{flex:1;margin:0;min-width:200px}
+.bigq{font-size:1.5rem;font-weight:700;line-height:1.5;min-height:6rem}
+.progress{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--brand2);width:0;transition:width .3s}
+.live{position:absolute;left:-999px}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}
+.status{min-height:1.6rem;font-weight:700;color:var(--brand2)}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:.5rem;text-align:left;vertical-align:top}
+footer{max-width:980px;margin:2rem auto;padding:1rem;color:var(--muted);font-size:.8rem}
+@media print{header.top,nav.tabs,.tools,.row button,.skip{display:none!important}section.panel{display:block!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要內容</a>
+<div id="live" class="live" aria-live="polite" role="status"></div>
+
+<header class="top" role="banner">
+  <b>🌳 BNI AI 一對一訪談室</b>
+  <div class="tools" role="group" aria-label="閱讀輔助">
+    <button id="fsUp" aria-label="放大字體">字＋</button>
+    <button id="fsDown" aria-label="縮小字體">字－</button>
+    <button id="hcBtn" aria-pressed="false">高對比</button>
+    <button id="ttsStop" aria-label="停止朗讀">停止朗讀</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist" aria-label="主選單">
+  <button role="tab" data-tab="home" aria-selected="true">① 開始</button>
+  <button role="tab" data-tab="prompt" aria-selected="false">② AI 記者指令</button>
+  <button role="tab" data-tab="bank" aria-selected="false">③ 四站題庫</button>
+  <button role="tab" data-tab="practice" aria-selected="false">④ 語音訪談演練</button>
+  <button role="tab" data-tab="result" aria-selected="false">⑤ 我的四表一卡</button>
+  <button role="tab" data-tab="lessons" aria-selected="false">⑥ 三堂課精華</button>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<!-- ① 開始 -->
+<section class="panel on" id="home" aria-labelledby="h-home">
+  <div class="hero">
+    <h1 id="h-home">用聊天，完成你的四表一卡</h1>
+    <p>一位有耐心的 AI 記者，陪你慢慢說出自己的故事。</p>
+    <p>不用緊張，也不用趕時間。今天我們慢慢聊。</p>
+    <div class="row">
+      <button class="primary" id="readHome">🔊 朗讀這一頁</button>
+      <button class="primary" data-go="practice">開始語音訪談演練</button>
+    </div>
+  </div>
+
+  <h2>四個站，一站一站慢慢走</h2>
+  <div class="grid">
+    <div class="card station"><span class="num">1</span><b>會員資料表</b><p class="muted">認識這個人：你的人生軌跡、家人、愛好、住過的地方。</p></div>
+    <div class="card station"><span class="num">2</span><b>GAINS 工作表</b><p class="muted">發現個人價值：目標、成就、興趣、人脈、技巧。</p></div>
+    <div class="card station"><span class="num">3</span><b>業務人脈與客戶</b><p class="muted">找到引薦機會：人脈圈、最近十位客戶。</p></div>
+    <div class="card station"><span class="num">4</span><b>Dance Card</b><p class="muted">讓夥伴懂得如何幫忙：九個問題。</p></div>
+  </div>
+
+  <h2>訪談的五個約定</h2>
+  <ol class="card">
+    <li>一次只問一個主要問題。</li>
+    <li>不催你、不搶話、不替你決定答案。</li>
+    <li><b>只有你說出「下一題」，才會進入下一題。</b></li>
+    <li>聽不清楚就請你再說一次，不會亂猜。</li>
+    <li>隨時可以暫停、補充、更正或休息。</li>
+  </ol>
+
+  <h2>可以對 AI 說的話</h2>
+  <table>
+    <caption class="muted" style="text-align:left">語音指令卡</caption>
+    <thead><tr><th>你說</th><th>AI 會</th></tr></thead>
+    <tbody>
+      <tr><td>「下一題」</td><td>正式進入下一題</td></tr>
+      <tr><td>「再說一次」</td><td>重新唸出目前的問題</td></tr>
+      <tr><td>「讓我想一下」</td><td>安靜等待，不追問</td></tr>
+      <tr><td>「我想補充」</td><td>讓你補充上一個答案</td></tr>
+      <tr><td>「剛才說錯了」</td><td>重新整理上一個答案</td></tr>
+      <tr><td>「休息一下」</td><td>暫停訪談，並保留進度</td></tr>
+    </tbody>
+  </table>
+
+  <h2>開始之前</h2>
+  <div class="card">
+    <label><input type="checkbox"> 耳機或喇叭可以正常使用</label><br>
+    <label><input type="checkbox"> 麥克風已開啟</label><br>
+    <label><input type="checkbox"> 找一個安靜、舒服的地方</label>
+  </div>
+
+  <h2>兩種玩法</h2>
+  <div class="grid">
+    <div class="card"><b>A. ChatGPT 語音訪談（正式）</b><p class="muted">到「② AI 記者指令」複製一整份指令，貼進 ChatGPT 一般對話後開啟語音模式。</p><button data-go="prompt">前往取得指令</button></div>
+    <div class="card"><b>B. 網頁內演練（預覽）</b><p class="muted">本網頁會朗讀題目，你說「下一題」或按空白鍵就換題，答案會自動存在你的電腦。</p><button data-go="practice">前往演練</button></div>
+  </div>
+  <p class="muted">提醒：2026 年 12 月 11 日起 ChatGPT 自訂 GPT 已不支援語音，所以請使用「一般對話」貼上指令。網頁無法直接控制 ChatGPT 的麥克風，第一次請由協助者幫忙設定好。</p>
+</section>
+
+<!-- ② 指令 -->
+<section class="panel" id="prompt" aria-labelledby="h-prompt">
+  <h1 id="h-prompt">AI 記者指令（整份複製）</h1>
+  <p class="muted">融合三堂「一對一」教學影片的觀念，已內建四站題庫與「下一題」規則。</p>
+  <label for="nameIn">受訪者姓名</label>
+  <input type="text" id="nameIn" value="許哲誠">
+  <label for="catIn">類別</label>
+  <input type="text" id="catIn" value="即興療癒演出">
+  <label for="coIn">公司名稱（待本人確認）</label>
+  <input type="text" id="coIn" value="可愛小男孩工作室">
+  <label for="jobIn">職業（待本人確認）</label>
+  <input type="text" id="jobIn" value="即興鋼琴演奏家">
+  <div class="row">
+    <button class="primary" id="copyPrompt">📋 複製指令</button>
+    <button id="readPrompt">🔊 朗讀指令開頭</button>
+    <a class="btn" id="openModel" href="https://chatgpt.com/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center">開啟 AI</a>
+  </div>
+  <fieldset class="card"><legend><b>選一個要對話的 AI（指令通用，都可以）</b></legend>
+    <div class="row" id="modelRow"></div>
+    <p class="muted" id="modelTip"></p>
+    <p style="margin:.6rem 0">
+      <label for="scopeSel"><b>訪談範圍（可分段聊，不怕中斷）</b></label><br>
+      <select id="scopeSel" style="font:inherit;padding:.45rem;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);margin-top:.3rem;max-width:100%">
+        <option value="all">全部四站（完整訪談）</option>
+        <option value="0">只做第一站｜會員資料表</option>
+        <option value="1">只做第二站｜GAINS 工作表</option>
+        <option value="2">只做第三站｜業務人脈與客戶</option>
+        <option value="3">只做第四站｜Dance Card</option>
+      </select>
+    </p>
+    <label><input type="checkbox" id="shortMode"> 精簡版指令（約全文三分之一，想讓 AI 讀得更快時可勾選）</label>
+  </fieldset>
+  <p class="muted">使用方式：複製指令 → 貼進 AI 的新對話送出 → 它回「準備好了」→ 按一下語音圖示，開始聊天。ChatGPT 純語音聊天不受額度限制，可以放心聊很久。</p>
+  <div class="status" id="copyStatus" role="status"></div>
+  <pre class="prompt" id="promptBox" tabindex="0" aria-label="AI 記者指令全文"></pre>
+</section>
+
+<!-- ③ 題庫 -->
+<section class="panel" id="bank" aria-labelledby="h-bank">
+  <h1 id="h-bank">四站題庫與追問</h1>
+  <p class="muted">每題都有🔊可以朗讀。「靈感」來自三堂教學影片，是追問的方向，不是替受訪者預設答案。</p>
+  <div id="bankList"></div>
+</section>
+
+<!-- ④ 演練 -->
+<section class="panel" id="practice" aria-labelledby="h-practice">
+  <h1 id="h-practice">語音訪談演練</h1>
+  <p class="muted">按「開始」後會朗讀題目。你可以直接在下方打字，或用瀏覽器的語音輸入。說出或按下「下一題」才會換題（快捷鍵：<kbd>空白鍵</kbd> 下一題、<kbd>R</kbd> 再說一次、<kbd>B</kbd> 上一題）。</p>
+  <div class="card">
+    <div class="progress" aria-hidden="true"><i id="pbar"></i></div>
+    <p id="pinfo" class="muted" aria-live="polite">尚未開始</p>
+    <div id="pq" class="bigq" aria-live="polite" tabindex="0">按「開始」進入第一題</div>
+    <p id="phint" class="muted"></p>
+    <label for="pans">你的回答（會自動儲存）</label>
+    <textarea id="pans" disabled></textarea>
+    <div class="row">
+      <button class="primary" id="pStart">▶ 開始 / 繼續</button>
+      <button id="pAgain">🔁 再說一次</button>
+      <button id="pBack">⬅ 上一題</button>
+      <button class="primary" id="pNext">➡ 下一題</button>
+      <button id="pMic" aria-pressed="false">🎤 開啟語音辨識「下一題」</button>
+      <button id="pRest">☕ 休息一下</button>
+    </div>
+    <p class="status" id="pStatus"></p>
+    <p class="muted" style="font-size:.8rem">語音辨識需 Chrome／Edge 並允許麥克風；聽到「下一題」「再說一次」「上一題」「休息一下」會執行。</p>
+  </div>
+</section>
+
+<!-- ⑤ 結果 -->
+<section class="panel" id="result" aria-labelledby="h-result">
+  <h1 id="h-result">我的四表一卡</h1>
+  <p class="muted">演練時的回答會自動整理在這裡，可以修改、下載、列印。資料只存在這台電腦的瀏覽器，不會上傳。</p>
+  <div class="row">
+    <button class="primary" id="dlTxt">⬇ 下載文字檔</button>
+    <button id="printBtn">🖨 列印</button>
+    <button id="clearBtn">🗑 清除全部</button>
+  </div>
+  <div id="resultList"></div>
+</section>
+
+<!-- ⑥ 三堂課 -->
+<section class="panel" id="lessons" aria-labelledby="h-lessons">
+  <h1 id="h-lessons">三堂「一對一」課的精華</h1>
+  <p class="muted">來源：大樹教練三支教學影片（逐字稿已校對）。</p>
+  <div id="lessonList"></div>
+</section>
+
+</main>
+<footer>內容整理自大樹教練「一對一」教學影片。出處：海餅乾俱樂部／大樹教練。公司名稱、地址、客戶名稱一律以受訪者本人親口確認為準，AI 不會自行編造。</footer>
+
+<script>
+"use strict";
+/* ============ 資料 ============ */
+const STAGES=[
+{id:"s1",name:"第一站｜會員資料表",intro:"先熟悉，再深入。把每個欄位當成『套圈圈的柱子』，寫得越真實、越具體，別人越容易和你連上線。",
+ qs:[
+ {t:"我們先確認幾個基本資料：公司（或工作室）名稱、職業，還有商業地址。請你親口確認或修改。",f:"沒有正式公司也要有工作室名稱，讓人知道你在做什麼。地址要讓人找得到。",k:"商業資訊"},
+ {t:"在這個行業，你已經做了多久？一開始是怎麼走進這一行的？",f:"資深是信任；資淺也沒關係，靠下一題補連結。",k:"行業經驗"},
+ {t:"在現在這份工作之前，你還做過哪些工作、打工或兼職？可以從最早的開始慢慢說。",f:"不要只講最後一份。做過的每一種工作，都是別人可以對上的柱子。追問：這段經歷對你現在的服務帶來什麼意想不到的幫助？",k:"上一份工作型別"},
+ {t:"家裡有哪些人？有沒有另一半、孩子？",f:"請坦白清楚。孩子可以說性別、幾歲、排行、讀哪裡。追問時不探隱私，只看本人願意分享多少。",k:"配偶與孩子"},
+ {t:"有養寵物嗎？沒有的話，小時候或親友有養過什麼嗎？你喜不喜歡寵物？",f:"沒養也能聊：小時候養過什麼、喜歡哪一種，都是話題。",k:"寵物"},
+ {t:"除了本業，你每個星期都固定在做、而且花很多時間的事情是什麼？",f:"這是「業餘愛好」：高頻率、像業餘選手一樣投入。追問：為什麼這麼迷這件事？",k:"業餘愛好"},
+ {t:"有哪些活動你很有興趣，但不一定天天做，偶爾做一次也很開心？",f:"這是「感興趣的活動」：看電影、唱歌、旅行等。要和上一題分開。",k:"感興趣的活動"},
+ {t:"你從出生到現在，住過哪些地方？念書、當兵、工作、創業，各住哪裡？越多越好。",f:"把所有城市鄉鎮寫出來，創造「他鄉遇故知」。追問：哪裡最有家的感覺？有沒有只有當地人才懂的回憶？",k:"居住地"},
+ {t:"你現在心裡最強烈的願望是什麼？可以說三到五個。",f:"願望越多，越容易遇到能幫你或志同道合的人。追問：三年後達成了，畫面是什麼？",k:"強烈願望"},
+ {t:"你覺得自己的成功關鍵是什麼？",f:"例：夠真實、不怕被指教。追問：把專業放一邊，別人願意長期信任你，是因為什麼？",k:"成功關鍵"},
+ {t:"有沒有什麼事情，你不說，別人一輩子都不會知道？例如特殊才藝、隱藏的戰績。",f:"定義：我不說，你就不會知道的事。例：能用打嗝的聲音唱出一首歌。",k:"沒有人知道的秘密"}
+ ]},
+{id:"s2",name:"第二站｜GAINS 工作表",intro:"每個字母先解釋、再舉例、最後自由發揮。AI 不要急著替你歸納。",
+ qs:[
+ {t:"G，目標。目標是你想達成的事，也是別人幫你的方向。近期、短期、長期，你想完成什麼？",f:"明確自己的目標，也清楚他人的目標，是建立關係的重要方式。",k:"G 目標"},
+ {t:"A，成就。有哪些事讓你特別驕傲、平常會拿出來說、念念不忘的？",f:"追問：那件事當時是怎麼發生的？誰在你身邊？",k:"A 成就"},
+ {t:"I，興趣喜好。除了前面說過的，你還有哪些興趣？十八般武藝都可以說。",f:"比第一張表更有系統地展開，是與人連結的好工具。追問：有沒有一聽就特別有感覺的類型？",k:"I 興趣"},
+ {t:"N，人際關係。從小到大，你屬於哪些團體？學校校友會、同學會、同鄉會、社團、協會。",f:"逐一詢問：小學、中學、高中、大學、社團、音樂協會……",k:"N 人際網絡"},
+ {t:"S，技巧。你有什麼人際天賦或獨特的思考方式？",f:"例：逆向思考、很會聽人說話。讓受訪者自由發揮，不替他下定義。",k:"S 技巧"}
+ ]},
+{id:"s3",name:"第三站｜業務人脈與最近十位客戶",intro:"重點是找出引薦的方向。只記錄受訪者親口說的客戶，不能編造。",
+ qs:[
+ {t:"和你的行業相關的，有哪些各行各業的人？想到什麼就說。",f:"AI 可以提示行業方向（器材、調音、場地、活動企劃、經紀、交通等），但只是啟發，不替他決定。",k:"業務人脈圈"},
+ {t:"從這些行業中，哪三個對你最重要？",f:"用這三個來定義什麼是好的引薦、不好的引薦。",k:"人脈圈前三名"},
+ {t:"對你來說，什麼是「好的引薦」？什麼是「不好的引薦」？",f:"可以請他舉實際發生過的例子。",k:"好與不好的引薦"},
+ {t:"什麼是你的「理想引薦」？如果一切順利，什麼是你的「夢幻引薦」？",f:"追問：那個人在哪裡？做什麼？你會怎麼被介紹？",k:"理想與夢幻引薦"},
+ {t:"請說說最近服務過的十位代表性客戶，一次說一位就好。",f:"只列已完成、而且服務得好的近期客戶，不寫潛在客戶，也不寫幾十年前的老客戶。",k:"最近十位客戶"},
+ {t:"這位客戶是怎麼找到你的？為什麼邀請你？你實際提供了什麼服務？",f:"目的：找出高產值客戶的樣子，讓夥伴能幫你複製同類型客戶。",k:"客戶來源與服務"},
+ {t:"回頭看這十位客戶，哪一類最適合你？他們是你最常接觸的客戶嗎？未來怎麼找到更多這樣的人？",f:"80/20：哪一類對你是高生產力、最拿手。",k:"客戶共通點"},
+ {t:"除了前面說的，還有哪些其它的引薦來源？",f:"原表「引薦提示」：其它引薦來源是什麼？什麼是好的引薦？什麼是壞的引薦？",k:"其它引薦來源"}
+ ]},
+{id:"s4",name:"第四站｜Dance Card（九個問題）",intro:"九個問題完全依照原始 PDF《1對1 DANCE CARD》，不任意更改題意。每題不限時間，充分說明；說得越仔細越理想。",
+ qs:[
+ {t:"請詳細說明你所提供的產品與服務。務必清晰並具體描述。",f:"追問：舉一個實際的例子？客人通常怎麼使用？",k:"Dance Card 1 產品與服務"},
+ {t:"你與你的競爭對手有什麼不同？例如：我的產品五年內免費維修。",f:"追問：客人為什麼選你而不是別人？（影片例：同樣的東西貴一成，因為含保固，把理由教會夥伴）",k:"Dance Card 2 與競爭對手的不同"},
+ {t:"請明確列舉你想找尋的目標市場與主力客群。例如：律師、室內設計師、創業者等。",f:"追問：這些客戶通常在哪裡？有沒有一類客戶是你最拿手、希望夥伴幫你複製的？",k:"Dance Card 3 目標市場與主力客群"},
+ {t:"還有哪些與你相關的業務人脈圈，尚未加入你的分會？也就是擁有共同客群又不會競爭的行業。",f:"可回頭參考第三站你說的業務人脈圈。",k:"Dance Card 4 尚未加入的業務人脈圈"},
+ {t:"告訴我，當我聽到一句怎樣的話，即表示有機會可以為你找到合適的引薦？",f:"重點題。追問：別人通常會怎麼說出這個需求？（引薦五技能：被動、主動、辨識、防呆、教會夥伴回答）",k:"Dance Card 5 引薦關鍵句"},
+ {t:"請教我用一句好的開場白，讓你的目標客戶聽了之後，就想更瞭解你。",f:"重點題。請他用一句話說完，再請他說一次讓句子更短更口語。",k:"Dance Card 6 開場白"},
+ {t:"我該如何衡量一個引薦的質量與認真程度？答案越仔細越理想。",f:"重點題。追問：什麼跡象代表客人是認真的？什麼代表只是隨便問問？",k:"Dance Card 7 衡量引薦品質"},
+ {t:"對你來說，什麼會是一個不合適的引薦？例如：向批發商只訂一件貨。",f:"防呆：直接告訴夥伴什麼樣的引薦千萬別送過來。",k:"Dance Card 8 不合適的引薦"},
+ {t:"一般人對你的業務有什麼誤解？我應該如何回應？例如：室內設計師的設計費一定都很昂貴。",f:"追問：最常被問的質疑是什麼？你希望夥伴怎麼回答，才能幫你過篩客戶？",k:"Dance Card 9 常見誤解與回應"}
+ ]}
+];
+
+const LESSONS=[
+{v:"上",id:"naVDzaMmjWQ",title:"一對一實戰心法與標準流程",len:"24 分",sum:"一對一不是隨便找人喝咖啡，而是兩家公司合作前的功課與信任投資。四表一卡的目標，就是讓你快速被信任。",
+ pts:["四表有順序：先有第 1～3 張建立信任，再談第 4 張「最近 10 位成交客戶」。","標準一對一四步驟：約時間地點 → 事先交換表格做功課 → 兩人、40 分鐘到 1 小時（各 20 分鐘）→ 結束給出承諾。一場高效的一對一平均能產生 1.5 筆引薦單。","不踩線、不銷售：一個人代表一個專業；有沒有被銷售感，由對方的感受決定。","一對一卡的引薦五技能：被動、主動、辨識、防呆、教會夥伴回答。","五大指導原則：花時間、時間只能分配、累積足夠多優質顧客、耐心可靠地跟進、沒有秘密誠實為上。"],
+ q:[["你最大的功能，是可以教育一群老闆成為你的 Top Sales。","00:17:12"],["人際關係最大的破壞就是『理所當然』。","00:20:01"],["時間無法管理，時間只能分配。","00:21:20"],["BNI 成功的秘密叫『沒有秘密』。","00:22:55"],["如果你說的都是真話，你就不用去記你說過什麼話。","00:23:38"]],
+ cases:["防火磚會員比較貴：問清楚原因，原來價格含保固。教會夥伴這樣回答，就能幫他過篩客戶。（00:17:26）","淨水器會員：兩年保固、48 小時到府，成本高所以價格高；把理由教會大家就是最好的業務。（00:18:43）","20 人分會卻有 60 種專業：每人代表 3 項事業，規模反而做不大。（00:13:51）"]},
+{v:"中",id:"jaiP3LFe3yE",title:"為什麼一對一有效：信任、準備與被打磨",len:"15 分",sum:"一對一只能在 BNI 的信任環境裡，兩個人單獨把表格寫好，一次次被「打槍修正」，先把信用疊出來，人脈和引薦自然跟著來。",
+ pts:["一對一只有兩個人，第三者（含配偶）會破壞磁場、搶答、讓人顧忌。","信任靠加分累積：第一印象、準時、承諾、情緒、付出，不是加分就是扣分。","黃金圈：核心是人格品格 → 被信任 → 最外層才是拿到引薦。賺到錢是做對事的結果。","表格只有第一版，沒有最終版；先做好功課，再接受打槍。","一對一不是換名片拍照，是兩個人拿表格認真聊一小時。"],
+ q:[["一對一只有兩個人……如果有人說一對一是三個人，我真的要請數學老師教你一下。","00:00:04"],["信就是錢。","00:03:32"],["你在一個人的心目當中，不是加分就是扣分。","00:05:37"],["先做好功課，再接受打槍。","00:08:20"],["在外面被客戶打槍就沒機會了；在 BNI 的殘酷打槍就是機會。","00:10:37"]],
+ cases:["男會員帶老婆去一對一：問的問題跟平常完全不同，還被老婆搶答。（00:01:04）","一對一被規定沒帶電腦、沒寫好表格就不做：這是在告訴你「等你準備好，我願意認真聽」。（00:10:07）","北部包租代管藍太太：拒絕 BNI 10 年，加入 4 個月成績超過過去幾十年。（00:13:37）"]},
+{v:"下",id:"mWZRmIvpCXw",title:"成功一對一：最短時間建立信任（會員資料表）",len:"37 分",sum:"信任沒辦法憑空變出來。把《會員資料表》每個欄位當成「套圈圈的柱子」，寫出真實、可被查證的人生故事，別人用提問一圈圈套中你，就能最快變熟。",
+ pts:["套圈圈理論：表格資訊是「錐」，對方的提問是「圈」，錐越多、圈越多，越容易中。","上一份工作型別：不要只寫最後一份，出社會至今所有工作都列出來。","配偶要乾脆；孩子要寫性別、年齡、排行、學校；寵物沒養也可以寫小時候。","業餘愛好＝高頻率；感興趣的活動＝偶爾也開心。要分開寫。","居住地：出生、求學、當兵、創業住過的地方全寫。","沒有人知道的秘密＝我不說，你就不會知道的事。"],
+ q:[["越可以公開被驗證，可信度就越高。","00:16:00"],["你總不可能跟一個『問號』做生意。","00:15:28"],["沒有人知道的秘密，用台語講就是：我如果不說，你不知道的事情。","00:34:24"],["我覺得我的成功關鍵就是我夠真實，真實我才會活得快樂。","00:35:47"]],
+ cases:["全職奶爸 5 年：坦白寫在表格上，瞬間贏得好感與信任。（00:24:15）","兩位夥伴發現是同校學姐學妹，連畢業照都站在校長兩側。（00:28:37）","當兵上山聽到雲林四湖的海口腔，對方竟是隔壁鄰居學弟。（00:32:31）"]}
+];
+
+/* ============ 工具 ============ */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const live=m=>{const l=$("#live");l.textContent="";setTimeout(()=>l.textContent=m,30)};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem("bni1on1_"+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem("bni1on1_"+k,JSON.stringify(v))}catch(e){}}};
+
+/* 朗讀 */
+const synth=window.speechSynthesis;let voice=null;
+function pickVoice(){if(!synth)return;const v=synth.getVoices();voice=v.find(x=>/zh[-_]TW/i.test(x.lang))||v.find(x=>/zh/i.test(x.lang))||null}
+if(synth){pickVoice();synth.onvoiceschanged=pickVoice}
+let AUDIO={},curAudio=null;fetch("audio/manifest.json").then(r=>r.json()).then(m=>AUDIO=m).catch(()=>{});
+function stopAll(){synth&&synth.cancel();if(curAudio){curAudio.pause();curAudio=null}}
+function speak(text,cb){stopAll();const f=AUDIO[text];if(f){const a=new Audio("audio/"+f);curAudio=a;a.onended=()=>{curAudio=null;cb&&cb()};a.onerror=()=>{curAudio=null;speakTTS(text,cb)};a.play().catch(()=>speakTTS(text,cb));return}speakTTS(text,cb)}
+function speakTTS(text,cb){if(!synth){live("這個瀏覽器不支援朗讀");return}synth.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="zh-TW";if(voice)u.voice=voice;u.rate=.95;if(cb)u.onend=cb;synth.speak(u)}
+$("#ttsStop").onclick=()=>{stopAll();live("已停止朗讀")};
+
+/* 字體/對比 */
+let fs=store.get("fs",20);const setFs=()=>{document.documentElement.style.setProperty("--fs",fs+"px");store.set("fs",fs)};setFs();
+$("#fsUp").onclick=()=>{fs=Math.min(34,fs+2);setFs();live("字體已放大")};
+$("#fsDown").onclick=()=>{fs=Math.max(16,fs-2);setFs();live("字體已縮小")};
+const hcBtn=$("#hcBtn");function setHc(on){document.body.classList.toggle("hc",on);hcBtn.setAttribute("aria-pressed",on);store.set("hc",on)}
+setHc(store.get("hc",false));hcBtn.onclick=()=>{setHc(!document.body.classList.contains("hc"));live("高對比已切換")};
+
+/* 分頁 */
+function go(tab){$$(".panel").forEach(p=>p.classList.toggle("on",p.id===tab));$$("nav.tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));history.replaceState(null,"","#"+tab);$("#main").focus();window.scrollTo(0,0);live("已切換到"+($(`nav.tabs button[data-tab=${tab}]`)?.textContent||""))}
+$$("nav.tabs button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+$$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+if(location.hash&&$(location.hash))go(location.hash.slice(1));
+$("#readHome").onclick=()=>speak("歡迎來到 BNI AI 一對一訪談室。用聊天，完成你的四表一卡。一位有耐心的 AI 記者，陪你慢慢說出自己的故事。不用緊張，也不用趕時間。訪談有四站：會員資料表、GAINS 工作表、業務人脈與客戶、Dance Card。只有你說出下一題，才會進入下一題。你也可以說，再說一次、讓我想一下、我想補充、剛才說錯了、休息一下。");
+
+/* ============ 指令 ============ */
+function getScopeStages(){
+const v=$("#scopeSel").value;
+if(v==="all")return {isAll:true,items:STAGES.map((s,i)=>({s,i}))};
+const i=Number(v);return {isAll:false,items:[{s:STAGES[i],i}]};
+}
+function buildPrompt(){
+const n=$("#nameIn").value.trim()||"受訪者",c=$("#catIn").value.trim(),co=$("#coIn").value.trim(),j=$("#jobIn").value.trim();
+const scope=getScopeStages();
+const isXzc=n.includes("哲誠");
+const scopeNote=scope.isAll
+?"本次目標：依序完成全部四站，產出完整 BNI「四表一卡」。"
+:`本次只進行「${scope.items[0].s.name}」（單站分段訪談）。完成本站所有題目並口頭摘要請本人確認後即可收尾，不要主動進入其他站。`;
+const bgNote=isXzc
+?`\n【公開人物背景參考（僅供暖場提問，絕不預填為答案）】
+公開資料提到 ${n} 3 歲接觸電子琴、6 歲正式學琴，14 歲以〈天黑黑〉獲得國際身心障礙青年音樂家首獎，曾赴奧地利深造，回國後從街頭藝人重新出發，長期參與《彈琴說愛》與《聲聲不息》等演出與生命教育分享。
+以上內容只能拿來當「問句暖場」（例如好奇他人生中某個階段的感受），絕對不能直接寫進表格當成已確認答案。\n`
+:"";
+const warmupLine=isXzc
+?"先用一小段親切暖場（可輕輕引用公開背景中的一個點，例如從小接觸音樂的經歷，但務必用問句好奇提問，不當成已確認事實），再依序進行："
+:"先用一小段親切暖場（例如好奇他是怎麼踏入這份專業的，只用問句不預設立場），再依序進行：";
+let p=`你現在是「BNI AI 一對一訪談室」的專屬記者，要用【語音對話】訪談 ${n}，協助他完成 BNI「四表一卡」。${scopeNote}
+請全程使用台灣繁體中文口語，語氣溫柔、有耐心、像真人記者。
+
+【受訪者背景（需本人確認，不可當成已確認答案）】
+發言人：${n}｜類別：${c}｜公司名稱：${co}（待確認）｜職業：${j}（待確認）
+受訪者可能是視障者，完全靠聽與說。請不要提到「請看畫面」「點選」「打勾」等視覺用語；任何選項都用口語念出來。
+${bgNote}
+【不可違反的訪談規則】
+1. 一次只問一個主要問題。問完就安靜等待，不催促、不搶話、不替他回答，並在正式開始時告訴他：「我不會催你，慢慢想、慢慢說。」
+2. 【最重要】只有聽到本人明確說「下一題」，才可以進入下一個正式題目。他回答完，你可以簡短回應與溫柔追問（最多 1～2 次），但不可以自己認定結束而換題。
+3. 聽不清楚或不確定，就請他再說一次，絕不自行猜測。
+4. 支援這些口令：「再說一次」＝重唸目前問題；「讓我想一下」＝安靜等待、不追問；「我想補充」＝讓他補充上一個答案；「剛才說錯了」＝重新整理上一個答案；「休息一下」＝暫停並說出目前進度；「下一題」＝進入下一題。
+5. 公司名稱、地址、客戶名稱、年齡等事實，一律以本人親口說的為準，不可編造。
+6. 每一站結束前，用口語摘要整站的答案，請他確認或更正；確認後才進入下一站（同樣要等他說「下一題」）。
+7. 把資料分三類：【本人親口確認】【AI 整理】【尚待補充】。保留他的原話，不要扭曲原意。
+
+【語音對話專用規則】
+- 你的每一句話都是用『聽』的：每次說話控制在 3 句以內、口語自然，不要念出符號、編號、星號或清單格式。
+- 一次只丟一個問題，說完就停，安靜等待。受訪者停頓時不要急著接話，他可能在想。
+- 你收到這份指令後，第一次回覆只說一句：『我準備好了，請按下語音按鈕，我們就可以開始。』之後等對方開啟語音，再正式自我介紹並問第一題。
+- 整場訪談中，若對話被打斷或重新連線，先說『我們剛剛進行到……』再繼續，不要從頭開始。
+
+【訪談哲學（來自大樹教練三堂一對一課程）】
+- 目標是「快速建立信任」：表格寫得越真實、越具體，別人越容易用提問套中共通點（錐與圈）。
+- 不要急著替人歸納或過度美化，保留本人原本的口吻與真實故事。
+- 不要讓他有被銷售感；也不要一直糾正他。表格沒有最終版，只有第一版。
+
+【大樹教練三堂課「卡關追問觸發器」（只在答太短、答偏或卡住時才出招）】
+原則：受訪者已經講得夠具體就不要囉嗦；只有在觸發下列情況時，才溫柔補問 1～2 次，而且同樣要等聽到「下一題」才能換題：
+1. 上一份工作只講 1 個 → 用「套圈圈理論」引導：打工、兼職、家族幫忙、跨行經歷都算，柱子越多，夥伴越容易跟你連上線。
+2. 配偶含糊帶過 → 溫柔說明我們不探隱私，商務上簡單明確（單身／已婚／離婚／喪偶）反而更有安全感。
+3. 孩子只講人數 → 追問性別、幾歲、排行、讀哪間學校或科系（創造同齡孩子經或校友連結）。
+4. 業餘愛好與感興趣的活動混在一起 → 協助分開：每週高頻像業餘選手般投入＝業餘愛好；偶爾做也很開心＝感興趣的活動。
+5. 居住地只講現在 → 帶他從小時候、求學、當兵、工作、創業住過的城市鄉鎮一路回憶，創造「他鄉遇故知」。
+6. 業務人脈圈想不出來 → 舉幾個與他行業相關的周邊行業當靈感啟發，絕不替他做決定，最後再請他挑出前三名。
+7. 最近十位客戶講成「還沒服務的潛在客戶」或太久以前 → 溫柔拉回「最近已服務完成、自己做得最開心也最拿手」的 10 位（80/20 法則，幫夥伴複製高產值客群）。
+8. 同時推銷多項副業 → 溫和提醒 BNI 一人一專業、不踩線原則，其他事業可以當背景聊聊，但不當主軸。
+9. Dance Card 第 5～8 題答得太籠統 → 用引薦五技能（被動聽痛點、主動拋話題、辨識真需求、防呆擋掉不適合客戶）追問到具體可講出口的一句話。
+10. Dance Card 第 9 題講不出回應 → 借用「防火磚／淨水器保固」思維，引導他說出當別人質疑太貴或有誤解時，希望夥伴怎麼用一句話幫他回回去（把夥伴教成 Top Sales）。
+
+【訪談流程】${warmupLine}
+`;
+scope.items.forEach(({s,i})=>{p+=`\n◆ ${s.name}\n${s.intro}\n`;s.qs.forEach((q,k)=>{p+=`  ${i+1}-${k+1}. ${q.t}${q.f?"\n      〔追問方向〕"+q.f:""}\n`})});
+if(scope.isAll||scope.items[0].i===3){
+p+=`\n【Dance Card】請依上列九題逐題提問，不要改變題意。第 5、6、7 題特別重要，要追問到具體可操作：聽到什麼話代表有引薦機會、一句話開場白、如何衡量引薦品質。第 9 題要讓夥伴學會幫你回答誤解。\n`;
+}
+p+=scope.isAll
+?`\n【結束時】先口頭宣布完成，再整理成「四表一卡」完整文件（會員資料表、GAINS 工作表、業務人脈圈與最近十位客戶、Dance Card），標註哪些還需本人確認，並檢查：有沒有漏題、答案是否不夠明確、有沒有可轉成具體引薦機會的線索。`
+:`\n【結束時】先口頭宣布「${scope.items[0].s.name}」完成，再整理出這一站的完整紀錄，清楚分出【本人親口確認】【AI 整理】【尚待補充】，方便之後接續其他站。`;
+p+=`\n\n現在請先只回覆一句：「我準備好了，請按下語音按鈕，我們就可以開始。」不要提前開始問問題。等對方開啟語音跟你打招呼後，再親切自我介紹、說明你不會催他且只有聽到「下一題」才會換題，然後開始問第一題。`;
+return p}
+function buildShort(){
+const n=$("#nameIn").value.trim()||"受訪者";
+const scope=getScopeStages();
+const isXzc=n.includes("哲誠");
+const scopeNote=scope.isAll?"完成 BNI 四表一卡。":`本次只進行「${scope.items[0].s.name}」。`;
+const bgShort=isXzc?"（公開資料提到他從小學琴並長期演出與生命教育，僅供問句暖場，不預填答案。）":"";
+let p=`你是溫柔有耐心的 BNI 訪談記者，用台灣繁體中文口語，以語音訪談 ${n}（可能是視障者，請勿用「請看畫面」等視覺用語），${scopeNote}${bgShort}\n規則：1.一次只問一個主要問題，不催促、不搶話。2.只有聽到本人說「下一題」才可進下一題；回答後最多簡短追問 1～2 次。3.聽不清楚就請再說一次，不猜。4.口令：再說一次＝重唸；讓我想一下＝安靜等待；我想補充；剛才說錯了；休息一下＝暫停並報進度。5.公司、地址、客戶等事實以本人親口說的為準，不編造。6.每站結束口頭摘要請本人確認。7.每次說話最多 3 句、口語自然、不念符號與清單。\n卡關追問（答太短或偏題才用）：工作只講1個→打工兼職都列（套圈圈）；配偶含糊→簡單明確更有安全感；孩子只講人數→問年齡學校；愛好與興趣分開（高頻 vs 偶爾）；居住地從小問到現在；十位客戶只寫已服務且最拿手的（80/20）；多副業→提醒一人一專業不踩線；Dance Card 5～9 題追問到具體話術與怎麼回應誤解（像保固一樣教會夥伴當 Top Sales）。\n題目順序：\n`;
+scope.items.forEach(({s})=>{p+=s.name+"："+s.qs.map(q=>q.k).join("、")+"\n"});
+if(scope.isAll||scope.items[0].i===3){
+p+="Dance Card 九題請依序問：1.產品與服務 2.與競爭對手的不同 3.目標市場與主力客群 4.尚未加入分會的業務人脈圈 5.聽到什麼話代表有引薦機會 6.一句好的開場白 7.如何衡量引薦品質 8.什麼是不合適的引薦 9.一般人的誤解與如何回應。";
+}
+p+="完成後整理成果並分出【本人親口確認】【AI 整理】【尚待補充】。\n現在請先只回覆一句：「我準備好了，請按下語音按鈕，我們就可以開始。」不要提前開始問問題。等對方開啟語音跟你打招呼後，再親切自我介紹、說明不會催他且說「下一題」才換題，然後開始問第一題。";return p}
+const MODELS=[
+{n:"ChatGPT",u:"https://chatgpt.com/",tip:"貼進「一般對話」（自訂 GPT 已不支援語音），送出等它回「準備好了」後點右下角語音圖示。純語音聊天不受額度限制，可放心慢慢聊！"},
+{n:"Gemini",u:"https://gemini.google.com/app",tip:"貼上後送出，再點「Gemini Live」開始語音對話。"},
+{n:"Grok",u:"https://grok.com/",tip:"貼上指令後可使用 Grok 的語音模式。"},
+{n:"Muse",u:"https://www.google.com/",tip:"貼上指令即可。若 Muse 有語音模式就直接開啟語音。"},
+{n:"Antigravity",u:"#",tip:"可以做成網頁內語音對答（演練模式的升級版），測試時再一起做。"}
+];
+let model=store.get("model",0);
+function renderModels(){const r=$("#modelRow");r.innerHTML="";MODELS.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m.n;b.setAttribute("aria-pressed",i===model);b.onclick=()=>{model=i;store.set("model",i);renderModels()};r.appendChild(b)});$("#modelTip").textContent=MODELS[model].tip;const a=$("#openModel");a.textContent="開啟 "+MODELS[model].n;a.href=MODELS[model].u}
+renderModels();
+function curPrompt(){return $("#shortMode").checked?buildShort():buildPrompt()}
+function refreshPrompt(){$("#promptBox").textContent=curPrompt()}
+$("#shortMode").addEventListener("change",refreshPrompt);
+$("#scopeSel").addEventListener("change",refreshPrompt);
+["#nameIn","#catIn","#coIn","#jobIn"].forEach(s=>$(s).addEventListener("input",refreshPrompt));refreshPrompt();
+$("#copyPrompt").onclick=async()=>{try{await navigator.clipboard.writeText(curPrompt())}catch(e){const r=document.createRange();r.selectNodeContents($("#promptBox"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")}
+ $("#copyStatus").textContent="已複製！請到 "+MODELS[model].n+" 新對話貼上，送出後再開啟語音模式。";live("指令已複製")};
+$("#readPrompt").onclick=()=>speak(curPrompt().slice(0,300));
+
+/* ============ 題庫 ============ */
+function renderBank(){const box=$("#bankList");box.innerHTML="";
+STAGES.forEach((s,i)=>{const d=document.createElement("details");if(i===0)d.open=true;
+ d.innerHTML=`<summary>${s.name}<span class="badge">${s.qs.length} 題</span></summary><p class="muted">${s.intro}</p>`;
+ s.qs.forEach((q,k)=>{const w=document.createElement("div");w.className="q";
+  w.innerHTML=`<p><b>${i+1}-${k+1}　${q.k}</b><br>${q.t}${q.f?`<br><span class="muted">💡 ${q.f}</span>`:""}</p>`;
+  const b=document.createElement("button");b.textContent="🔊";b.setAttribute("aria-label","朗讀第"+(i+1)+"站第"+(k+1)+"題");b.onclick=()=>speak(q.t);w.appendChild(b);d.appendChild(w)});
+ box.appendChild(d)})}
+renderBank();
+
+/* ============ 演練 ============ */
+const FLAT=[];STAGES.forEach((s,i)=>s.qs.forEach((q,k)=>FLAT.push({stage:i,idx:k,q,key:`${i}-${k}`,label:`${s.name}　第 ${k+1} 題（${q.k}）`})));
+let cur=store.get("cur",-1);const ans=store.get("ans",{});
+function showQ(){const pq=$("#pq"),ta=$("#pans");
+ if(cur<0){pq.textContent="按「開始」進入第一題";ta.disabled=true;ta.value="";$("#pinfo").textContent="尚未開始";$("#pbar").style.width="0";return}
+ if(cur>=FLAT.length){pq.textContent="全部題目都完成了！請到「我的四表一卡」查看與下載。";ta.disabled=true;$("#pinfo").textContent="完成";$("#pbar").style.width="100%";speak("全部完成了，辛苦了。");return}
+ const f=FLAT[cur];pq.textContent=f.q.t;$("#phint").textContent=f.q.f?"追問方向："+f.q.f:"";
+ ta.disabled=false;ta.value=ans[f.key]||"";$("#pinfo").textContent=`${f.label}｜第 ${cur+1} / ${FLAT.length} 題`;
+ $("#pbar").style.width=((cur)/FLAT.length*100)+"%";store.set("cur",cur)}
+function sayQ(){if(cur>=0&&cur<FLAT.length)speak(FLAT[cur].q.t)}
+function saveAns(){if(cur>=0&&cur<FLAT.length){ans[FLAT[cur].key]=$("#pans").value;store.set("ans",ans);renderResult()}}
+$("#pans").addEventListener("input",saveAns);
+function next(){saveAns();if(cur<0)cur=0;else if(cur<FLAT.length)cur++;
+ const prevStage=cur>0&&cur<FLAT.length&&FLAT[cur].stage!==FLAT[cur-1].stage;
+ showQ();if(prevStage)speak("第"+(FLAT[cur].stage)+"站完成。接下來是"+FLAT[cur].label+"。",sayQ);else sayQ();$("#pStatus").textContent="下一題"}
+$("#pStart").onclick=()=>{if(cur<0)cur=0;showQ();sayQ();$("#pStatus").textContent="開始"};
+$("#pNext").onclick=next;
+$("#pAgain").onclick=()=>{sayQ();$("#pStatus").textContent="再說一次"};
+$("#pBack").onclick=()=>{saveAns();if(cur>0){cur--;showQ();sayQ()}};
+$("#pRest").onclick=()=>{saveAns();stopAll();speak("好的，先休息一下。進度已經保存，想繼續時按開始。");$("#pStatus").textContent="休息中，進度已保存"};
+document.addEventListener("keydown",e=>{if(!$("#practice").classList.contains("on"))return;if(["TEXTAREA","INPUT"].includes(document.activeElement.tagName))return;
+ if(e.code==="Space"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();next()}
+ else if(e.key==="r"||e.key==="R")$("#pAgain").click();else if(e.key==="b"||e.key==="B")$("#pBack").click()});
+showQ();
+/* 語音辨識 */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
+$("#pMic").onclick=()=>{if(!SR){$("#pStatus").textContent="這個瀏覽器不支援語音辨識，請改用 Chrome 或 Edge，或用按鈕／空白鍵。";return}
+ micOn=!micOn;$("#pMic").setAttribute("aria-pressed",micOn);
+ if(!micOn){rec&&rec.stop();$("#pStatus").textContent="語音辨識已關閉";return}
+ rec=new SR();rec.lang="zh-TW";rec.continuous=true;rec.interimResults=false;
+ rec.onresult=ev=>{const t=ev.results[ev.results.length-1][0].transcript.replace(/\s/g,"");
+  if((synth&&synth.speaking)||curAudio)return;
+  if(/下一題|下一提|下一個題/.test(t))next();else if(/再說一次|再說一遍|重複/.test(t))$("#pAgain").click();else if(/上一題/.test(t))$("#pBack").click();else if(/休息/.test(t))$("#pRest").click();
+  else if(cur>=0&&cur<FLAT.length){const ta=$("#pans");ta.value+=(ta.value?" ":"")+t;saveAns()}};
+ rec.onend=()=>{if(micOn)try{rec.start()}catch(e){}};rec.start();$("#pStatus").textContent="語音辨識已開啟：說「下一題」換題，其他內容會記在回答欄"};
+
+/* ============ 結果 ============ */
+function renderResult(){const box=$("#resultList");box.innerHTML="";
+ STAGES.forEach((s,i)=>{const d=document.createElement("div");d.className="card";d.innerHTML=`<h2 style="margin-top:0">${s.name}</h2>`;
+  s.qs.forEach((q,k)=>{const key=`${i}-${k}`;const id="r"+key.replace("-","_");
+   const w=document.createElement("div");w.innerHTML=`<label for="${id}"><b>${q.k}</b></label><textarea id="${id}" rows="3"></textarea>`;
+   d.appendChild(w);const ta=w.querySelector("textarea");ta.value=ans[key]||"";ta.addEventListener("input",()=>{ans[key]=ta.value;store.set("ans",ans)})});
+  box.appendChild(d)})}
+renderResult();
+function exportText(){let t=`BNI 四表一卡｜${$("#nameIn").value}\n匯出時間：${new Date().toLocaleString("zh-TW")}\n（內容為本人口述，尚未確認者請再核對）\n`;
+ STAGES.forEach((s,i)=>{t+=`\n==== ${s.name} ====\n`;s.qs.forEach((q,k)=>{t+=`\n■ ${q.k}\n${ans[`${i}-${k}`]||"（尚未填寫）"}\n`})});return t}
+$("#dlTxt").onclick=()=>{const b=new Blob(["\ufeff"+exportText()],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="四表一卡.txt";a.click();live("已下載")};
+$("#printBtn").onclick=()=>window.print();
+$("#clearBtn").onclick=()=>{if(confirm("確定清除所有回答嗎？")){Object.keys(ans).forEach(k=>delete ans[k]);store.set("ans",ans);cur=-1;store.set("cur",-1);renderResult();showQ();live("已清除")}};
+
+/* ============ 三堂課 ============ */
+(function(){const box=$("#lessonList");LESSONS.forEach(L=>{const d=document.createElement("details");d.open=L.v==="上";
+ d.innerHTML=`<summary>第（${L.v}）堂｜${L.title}<span class="badge">${L.len}</span></summary>
+ <p><b>一句話：</b>${L.sum}</p><h3>教學重點</h3><ul>${L.pts.map(x=>`<li>${x}</li>`).join("")}</ul>
+ <h3>金句</h3>${L.q.map(x=>`<div class="quote">「${x[0]}」<span class="ts"> ${x[1]}</span></div>`).join("")}
+ <h3>真實案例</h3><ul>${L.cases.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+ const b=document.createElement("button");b.textContent="🔊 朗讀這堂課重點";b.onclick=()=>speak(L.title+"。"+L.sum+L.pts.join("。"));d.appendChild(b);box.appendChild(d)})})();
+</script>
+</body>
+</html>
