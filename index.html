@@ -23,7 +23,23 @@ button.primary{background:var(--brand);border-color:var(--brand);color:#fff}
 body.hc button.primary{color:#000}
 button.green{background:#15803d;border-color:#bbf7d0;color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.22)}
 button.green:hover{background:#166534;filter:none}
+button.sm{padding:.3rem .75rem;font-size:.9rem;min-height:38px;border-radius:10px}
 body.hc button.green{background:var(--brand2);border-color:var(--brand2);color:#000;box-shadow:none}
+.profile-card{border-color:var(--brand2);background:linear-gradient(180deg,rgba(20,83,45,.05),var(--card))}
+body.hc .profile-card{background:#111;border-color:var(--brand2)}
+.profile-head{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;margin-bottom:.35rem}
+.profile-guide-text{margin:.2rem 0 .8rem;font-size:.92rem}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.75rem}
+.profile-grid label{display:block;margin-bottom:.25rem}
+.rec-panel{border:2px dashed var(--line);border-radius:14px;padding:.75rem .9rem;margin:.7rem 0;background:rgba(20,83,45,.04);transition:border-color .2s,background .2s}
+.rec-panel.recording{border-style:solid;border-color:var(--brand);background:rgba(179,38,30,.07)}
+body.hc .rec-panel{background:#111;border-color:var(--line)}
+body.hc .rec-panel.recording{border-color:#ffd400}
+.rec-badge{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .8rem;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-variant-numeric:tabular-nums;animation:vpulse 1.6s ease-in-out infinite}
+body.hc .rec-badge{background:#ffd400;color:#000}
+button.warn{background:#b45309;border-color:#b45309;color:#fff;font-weight:700}
+body.hc button.warn{background:#ffd400;border-color:#ffd400;color:#000}
+button:disabled{opacity:.5;cursor:not-allowed}
 button:hover{filter:brightness(.95)}
 button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .tabs-wrap{background:var(--card);border-bottom:1px solid var(--line)}
@@ -134,6 +150,28 @@ body.hc .vdock.paused .vdock-btn{background:#7CFC9a;border-color:#7CFC9a;color:#
     </div>
   </div>
 
+  <div class="card profile-card" aria-labelledby="h-profile-home">
+    <div class="profile-head">
+      <h2 id="h-profile-home" style="margin:0;font-size:1.25rem">✏️ 開始前先填這三格（讓 AI 辨識更準確）</h2>
+      <button type="button" class="green sm" id="readProfileGuideHome">🔊 聽語音說明</button>
+    </div>
+    <p class="muted profile-guide-text">因為人名與公司名稱容易有同音字，建議開始前先手動填好姓名、公司名、專業別，或請協助者先幫忙填這三格，AI 辨識會更準確；如果不方便打字，也可以直接用說的，全部完成後再一起核對。</p>
+    <div class="profile-grid">
+      <div>
+        <label for="homeName"><b>姓名</b></label>
+        <input type="text" id="homeName" data-profile="name" placeholder="例如：吳大樹" autocomplete="name">
+      </div>
+      <div>
+        <label for="homeCo"><b>公司名</b></label>
+        <input type="text" id="homeCo" data-profile="company" placeholder="例如：海餅乾俱樂部" autocomplete="organization">
+      </div>
+      <div>
+        <label for="homeSpec"><b>專業別</b></label>
+        <input type="text" id="homeSpec" data-profile="specialty" placeholder="例如：企業 AI 轉型顧問">
+      </div>
+    </div>
+  </div>
+
   <h2>四個站，一站一站慢慢走</h2>
   <div class="grid">
     <div class="card station"><span class="num">1</span><b>會員資料表</b><p class="muted">認識這個人：你的人生軌跡、家人、愛好、住過的地方。</p></div>
@@ -175,7 +213,7 @@ body.hc .vdock.paused .vdock-btn{background:#7CFC9a;border-color:#7CFC9a;color:#
   <h2>兩種玩法</h2>
   <div class="grid">
     <div class="card"><b>A. ChatGPT 語音訪談（正式）</b><p class="muted">到「② AI 記者指令」複製一整份指令，貼進 ChatGPT 一般對話後開啟語音模式。</p><button data-go="prompt">前往取得指令</button></div>
-    <div class="card"><b>B. 網頁內演練（預覽）</b><p class="muted">本網頁會朗讀題目，你說「下一題」或按空白鍵就換題，答案會自動存在你的電腦。</p><button data-go="practice">前往演練</button></div>
+    <div class="card"><b>B. 網頁內演練（錄音轉文字）</b><p class="muted">本網頁會朗讀題目，按一下「開始錄音」可以安心講 9～30 分鐘不怕中斷，講完送出自動轉成繁體中文並存檔。</p><button data-go="practice">前往演練</button></div>
   </div>
   <p class="muted">提醒：2026 年 12 月 11 日起 ChatGPT 自訂 GPT 已不支援語音，所以請使用「一般對話」貼上指令。網頁無法直接控制 ChatGPT 的麥克風，第一次請由協助者幫忙設定好。</p>
 </section>
@@ -185,13 +223,13 @@ body.hc .vdock.paused .vdock-btn{background:#7CFC9a;border-color:#7CFC9a;color:#
   <h1 id="h-prompt">AI 記者指令（整份複製）</h1>
   <p class="muted">融合三堂「一對一」教學影片的觀念，已內建四站題庫與「下一題」規則。</p>
   <label for="nameIn">受訪者姓名</label>
-  <input type="text" id="nameIn" value="許哲誠">
-  <label for="catIn">類別</label>
-  <input type="text" id="catIn" value="即興療癒演出">
-  <label for="coIn">公司名稱（待本人確認）</label>
-  <input type="text" id="coIn" value="可愛小男孩工作室">
-  <label for="jobIn">職業（待本人確認）</label>
-  <input type="text" id="jobIn" value="即興鋼琴演奏家">
+  <input type="text" id="nameIn" data-profile="name" placeholder="例如：吳大樹" value="">
+  <label for="coIn">公司名稱</label>
+  <input type="text" id="coIn" data-profile="company" placeholder="例如：海餅乾俱樂部" value="">
+  <label for="catIn">專業別（類別）</label>
+  <input type="text" id="catIn" data-profile="specialty" placeholder="例如：企業 AI 轉型顧問" value="">
+  <label for="jobIn">職稱／職業（選填）</label>
+  <input type="text" id="jobIn" placeholder="例如：創辦人、顧問（可留空）" value="">
   <div class="row">
     <button class="primary" id="copyPrompt">📋 複製指令</button>
     <button id="readPrompt">🔊 朗讀指令開頭</button>
@@ -227,24 +265,57 @@ body.hc .vdock.paused .vdock-btn{background:#7CFC9a;border-color:#7CFC9a;color:#
 <!-- ④ 演練 -->
 <section class="panel" id="practice" aria-labelledby="h-practice">
   <h1 id="h-practice">語音訪談演練</h1>
-  <p class="muted">按「開始」後會朗讀題目。你可以直接在下方打字，或用瀏覽器的語音輸入。說出或按下「下一題」才會換題（快捷鍵：<kbd>空白鍵</kbd> 下一題、<kbd>R</kbd> 再說一次、<kbd>B</kbd> 上一題）。</p>
+  <p class="muted">按「開始 / 繼續」會朗讀題目。按「🎤 開始錄音」聽到「嗶」一聲就能安心一直講，中間停頓思考、喝水都不會中斷；講完按「✅ 停止並送出辨識」自動轉成台灣繁體中文並存檔（快捷鍵：<kbd>空白鍵</kbd> 下一題、<kbd>R</kbd> 再說一次、<kbd>B</kbd> 上一題）。</p>
+
+  <div class="card profile-card" aria-labelledby="h-profile-prac">
+    <div class="profile-head">
+      <b id="h-profile-prac">✏️ 開始前先填三格（與首頁同步，辨識人名與公司更準確）</b>
+      <button type="button" class="green sm" id="readProfileGuidePrac">🔊 聽語音說明</button>
+    </div>
+    <p class="muted profile-guide-text">因為人名與公司名稱容易有同音字，建議開始前先手動填好姓名、公司名、專業別，或請協助者先幫忙填這三格，AI 辨識會更準確；如果不方便打字，也可以直接用說的，全部完成後再一起核對。</p>
+    <div class="profile-grid">
+      <div>
+        <label for="pracName"><b>姓名</b></label>
+        <input type="text" id="pracName" data-profile="name" placeholder="例如：吳大樹" autocomplete="name">
+      </div>
+      <div>
+        <label for="pracCo"><b>公司名</b></label>
+        <input type="text" id="pracCo" data-profile="company" placeholder="例如：海餅乾俱樂部" autocomplete="organization">
+      </div>
+      <div>
+        <label for="pracSpec"><b>專業別</b></label>
+        <input type="text" id="pracSpec" data-profile="specialty" placeholder="例如：企業 AI 轉型顧問">
+      </div>
+    </div>
+  </div>
+
   <div class="card">
     <div class="progress" aria-hidden="true"><i id="pbar"></i></div>
     <p id="pinfo" class="muted" aria-live="polite">尚未開始</p>
-    <div id="pq" class="bigq" aria-live="polite" tabindex="0">按「開始」進入第一題</div>
+    <div id="pq" class="bigq" aria-live="polite" tabindex="0">按「開始 / 繼續」進入第一題</div>
     <p id="phint" class="muted"></p>
-    <label for="pans">你的回答（會自動儲存）</label>
+
+    <div class="rec-panel" id="recPanel" role="region" aria-label="語音錄音轉文字">
+      <div class="row" style="align-items:center;margin:0">
+        <button type="button" class="green" id="pRecStart">🎤 開始錄音</button>
+        <button type="button" class="primary" id="pRecStop" hidden>✅ 停止並送出辨識</button>
+        <span id="recBadge" class="rec-badge" hidden aria-live="off">🔴 錄音中（<span id="recTime">00:00</span>）</span>
+        <button type="button" class="warn" id="pRetry" hidden>🔄 重試送出</button>
+        <button type="button" class="sm" id="pSaveAudio" hidden>⬇ 下載錄音備份</button>
+      </div>
+      <p class="status" id="pStatus" style="margin:.45rem 0 0"></p>
+      <p class="muted" style="font-size:.8rem;margin:.25rem 0 0">支援連續錄音 9～30 分鐘以上不中斷，同一題可分段多次錄音補充。辨識完成前，錄音會完整保留在記憶體中不怕遺失。</p>
+    </div>
+
+    <label for="pans">你的回答（辨識結果會自動附加在這裡並存檔，也可隨時手動微調）</label>
     <textarea id="pans" disabled></textarea>
     <div class="row">
       <button class="primary" id="pStart">▶ 開始 / 繼續</button>
       <button id="pAgain">🔁 再說一次</button>
       <button id="pBack">⬅ 上一題</button>
       <button class="primary" id="pNext">➡ 下一題</button>
-      <button id="pMic" aria-pressed="false">🎤 開啟語音辨識「下一題」</button>
       <button id="pRest">☕ 休息一下</button>
     </div>
-    <p class="status" id="pStatus"></p>
-    <p class="muted" style="font-size:.8rem">語音辨識需 Chrome／Edge 並允許麥克風；聽到「下一題」「再說一次」「上一題」「休息一下」會執行。</p>
   </div>
 </section>
 
@@ -436,6 +507,39 @@ $$("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
 if(location.hash&&$(location.hash))go(location.hash.slice(1));
 $("#readHome").onclick=()=>speak("歡迎來到 BNI AI 一對一訪談室。用聊天，完成你的四表一卡。一位有耐心的 AI 記者，陪你慢慢說出自己的故事。不用緊張，也不用趕時間。訪談有四站：會員資料表、GAINS 工作表、業務人脈與客戶、Dance Card。只有你說出下一題，才會進入下一題。你也可以說，再說一次、讓我想一下、我想補充、剛才說錯了、休息一下。");
 
+/* ============ 開始前三格共用狀態（姓名、公司名、專業別） ============ */
+const PROFILE_GUIDE_TEXT="因為人名與公司名稱容易有同音字，建議開始前先手動填好姓名、公司名、專業別，或請協助者先幫忙填這三格，AI 辨識會更準確；如果不方便打字，也可以直接用說的，全部完成後再一起核對。";
+const profile=Object.assign({name:"",company:"",specialty:""},store.get("profile",{}));
+let jobExtra=store.get("jobExtra","");
+function syncProfileInputs(sourceEl){
+  $$("[data-profile]").forEach(el=>{
+    if(el===sourceEl)return;
+    const k=el.dataset.profile;
+    if(el.value!==(profile[k]||""))el.value=profile[k]||"";
+  });
+  if($("#jobIn")&&$("#jobIn")!==sourceEl)$("#jobIn").value=jobExtra||"";
+}
+syncProfileInputs(null);
+$$("[data-profile]").forEach(el=>{
+  el.addEventListener("input",()=>{
+    profile[el.dataset.profile]=el.value;
+    store.set("profile",profile);
+    syncProfileInputs(el);
+    refreshPrompt();
+  });
+});
+if($("#jobIn")){
+  $("#jobIn").addEventListener("input",()=>{
+    jobExtra=$("#jobIn").value;
+    store.set("jobExtra",jobExtra);
+    refreshPrompt();
+  });
+}
+["#readProfileGuideHome","#readProfileGuidePrac"].forEach(s=>{
+  const btn=$(s);
+  if(btn)btn.onclick=()=>speak(PROFILE_GUIDE_TEXT);
+});
+
 /* ============ 指令 ============ */
 function getScopeStages(){
 const v=$("#scopeSel").value;
@@ -443,7 +547,8 @@ if(v==="all")return {isAll:true,items:STAGES.map((s,i)=>({s,i}))};
 const i=Number(v);return {isAll:false,items:[{s:STAGES[i],i}]};
 }
 function buildPrompt(){
-const n=$("#nameIn").value.trim()||"受訪者",c=$("#catIn").value.trim(),co=$("#coIn").value.trim(),j=$("#jobIn").value.trim();
+const n=(profile.name||"").trim()||"受訪者",c=(profile.specialty||"").trim(),co=(profile.company||"").trim(),j=(jobExtra||"").trim();
+const hasPreFilled=Boolean((profile.name||"").trim()||(profile.company||"").trim()||(profile.specialty||"").trim());
 const scope=getScopeStages();
 const isXzc=n.includes("哲誠");
 const scopeNote=scope.isAll
@@ -457,11 +562,16 @@ const bgNote=isXzc
 const warmupLine=isXzc
 ?"先用一小段親切暖場（可輕輕引用公開背景中的一個點，例如從小接觸音樂的經歷，但務必用問句好奇提問，不當成已確認事實），再依序進行："
 :"先用一小段親切暖場（例如好奇他是怎麼踏入這份專業的，只用問句不預設立場），再依序進行：";
+const profileSummaryLine=`發言人：${n}｜公司名稱：${co||"（待口述）"}｜專業別：${c||"（待口述）"}${j?"｜職稱／職業："+j:""}`;
+const nameGuardLine=hasPreFilled
+?"已填好的姓名、公司名、專業別直接照用；只有聊到後面新出現的人名或公司名（例如最近十位客戶）時，才順口確認一次字，不要重複追問已填好的基本資料。"
+:"若訪談中出現重要的人名或公司名（例如受訪者姓名、公司名或最近十位客戶），順口確認一次字即可，避免同音錯字。";
 let p=`你現在是「BNI AI 一對一訪談室」的專屬記者，要用【語音對話】訪談 ${n}，協助他完成 BNI「四表一卡」。${scopeNote}
 請全程使用台灣繁體中文口語，語氣溫柔、有耐心、像真人記者。
 
-【受訪者背景（需本人確認，不可當成已確認答案）】
-發言人：${n}｜類別：${c}｜公司名稱：${co}（待確認）｜職業：${j}（待確認）
+【受訪者基本資料】
+${profileSummaryLine}
+${nameGuardLine}
 受訪者可能是視障者，完全靠聽與說。請不要提到「請看畫面」「點選」「打勾」等視覺用語；任何選項都用口語念出來。
 ${bgNote}
 【不可違反的訪談規則】
@@ -509,12 +619,13 @@ p+=scope.isAll
 p+=`\n\n現在請先只回覆一句：「我準備好了，請按下語音按鈕，我們就可以開始。」不要提前開始問問題。等對方開啟語音跟你打招呼後，再親切自我介紹、說明你不會催他且只有聽到「下一題」才會換題，然後開始問第一題。`;
 return p}
 function buildShort(){
-const n=$("#nameIn").value.trim()||"受訪者";
+const n=(profile.name||"").trim()||"受訪者",co=(profile.company||"").trim(),c=(profile.specialty||"").trim();
 const scope=getScopeStages();
 const isXzc=n.includes("哲誠");
 const scopeNote=scope.isAll?"完成 BNI 四表一卡。":`本次只進行「${scope.items[0].s.name}」。`;
 const bgShort=isXzc?"（公開資料提到他從小學琴並長期演出與生命教育，僅供問句暖場，不預填答案。）":"";
-let p=`你是溫柔有耐心的 BNI 訪談記者，用台灣繁體中文口語，以語音訪談 ${n}（可能是視障者，請勿用「請看畫面」等視覺用語），${scopeNote}${bgShort}\n規則：1.一次只問一個主要問題，不催促、不搶話。2.只有聽到本人說「下一題」才可進下一題；回答後最多簡短追問 1～2 次。3.聽不清楚就請再說一次，不猜。4.口令：再說一次＝重唸；讓我想一下＝安靜等待；我想補充；剛才說錯了；休息一下＝暫停並報進度。5.公司、地址、客戶等事實以本人親口說的為準，不編造。6.每站結束口頭摘要請本人確認。7.每次說話最多 3 句、口語自然、不念符號與清單。\n卡關追問（答太短或偏題才用）：工作只講1個→打工兼職都列（套圈圈）；配偶含糊→簡單明確更有安全感；孩子只講人數→問年齡學校；愛好與興趣分開（高頻 vs 偶爾）；居住地從小問到現在；十位客戶只寫已服務且最拿手的（80/20）；多副業→提醒一人一專業不踩線；Dance Card 5～9 題追問到具體話術與怎麼回應誤解（像保固一樣教會夥伴當 Top Sales）。\n題目順序：\n`;
+const preInfo=(co||c)?`（公司：${co||"待口述"}｜專業別：${c||"待口述"}）`:"";
+let p=`你是溫柔有耐心的 BNI 訪談記者，用台灣繁體中文口語，以語音訪談 ${n}${preInfo}（可能是視障者，請勿用「請看畫面」等視覺用語），${scopeNote}${bgShort}\n規則：1.一次只問一個主要問題，不催促、不搶話。2.只有聽到本人說「下一題」才可進下一題；回答後最多簡短追問 1～2 次。3.聽不清楚就請再說一次，不猜。4.口令：再說一次＝重唸；讓我想一下＝安靜等待；我想補充；剛才說錯了；休息一下＝暫停並報進度。5.已填好的姓名、公司名、專業別直接照用；只有聊到後面新出現的人名或公司名（例如最近十位客戶）才順口確認一次字。6.每站結束口頭摘要請本人確認。7.每次說話最多 3 句、口語自然、不念符號與清單。\n卡關追問（答太短或偏題才用）：工作只講1個→打工兼職都列（套圈圈）；配偶含糊→簡單明確更有安全感；孩子只講人數→問年齡學校；愛好與興趣分開（高頻 vs 偶爾）；居住地從小問到現在；十位客戶只寫已服務且最拿手的（80/20）；多副業→提醒一人一專業不踩線；Dance Card 5～9 題追問到具體話術與怎麼回應誤解（像保固一樣教會夥伴當 Top Sales）。\n題目順序：\n`;
 scope.items.forEach(({s})=>{p+=s.name+"："+s.qs.map(q=>q.k).join("、")+"\n"});
 if(scope.isAll||scope.items[0].i===3){
 p+="Dance Card 九題請依序問：1.產品與服務 2.與競爭對手的不同 3.目標市場與主力客群 4.尚未加入分會的業務人脈圈 5.聽到什麼話代表有引薦機會 6.一句好的開場白 7.如何衡量引薦品質 8.什麼是不合適的引薦 9.一般人的誤解與如何回應。";
@@ -534,7 +645,7 @@ function curPrompt(){return $("#shortMode").checked?buildShort():buildPrompt()}
 function refreshPrompt(){$("#promptBox").textContent=curPrompt()}
 $("#shortMode").addEventListener("change",refreshPrompt);
 $("#scopeSel").addEventListener("change",refreshPrompt);
-["#nameIn","#catIn","#coIn","#jobIn"].forEach(s=>$(s).addEventListener("input",refreshPrompt));refreshPrompt();
+refreshPrompt();
 $("#copyPrompt").onclick=async()=>{try{await navigator.clipboard.writeText(curPrompt())}catch(e){const r=document.createRange();r.selectNodeContents($("#promptBox"));const s=getSelection();s.removeAllRanges();s.addRange(r);document.execCommand("copy")}
  $("#copyStatus").textContent="已複製！請到 "+MODELS[model].n+" 新對話貼上，送出後再開啟語音模式。";live("指令已複製")};
 $("#readPrompt").onclick=()=>speak(curPrompt().slice(0,300));
@@ -573,17 +684,183 @@ document.addEventListener("keydown",e=>{if(!$("#practice").classList.contains("o
  if(e.code==="Space"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();next()}
  else if(e.key==="r"||e.key==="R")$("#pAgain").click();else if(e.key==="b"||e.key==="B")$("#pBack").click()});
 showQ();
-/* 語音辨識 */
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,micOn=false;
-$("#pMic").onclick=()=>{if(!SR){$("#pStatus").textContent="這個瀏覽器不支援語音辨識，請改用 Chrome 或 Edge，或用按鈕／空白鍵。";return}
- micOn=!micOn;$("#pMic").setAttribute("aria-pressed",micOn);
- if(!micOn){rec&&rec.stop();$("#pStatus").textContent="語音辨識已關閉";return}
- rec=new SR();rec.lang="zh-TW";rec.continuous=true;rec.interimResults=false;
- rec.onresult=ev=>{const t=ev.results[ev.results.length-1][0].transcript.replace(/\s/g,"");
-  if(voiceState==="speaking")return;
-  if(/下一題|下一提|下一個題/.test(t))next();else if(/再說一次|再說一遍|重複/.test(t))$("#pAgain").click();else if(/上一題/.test(t))$("#pBack").click();else if(/休息/.test(t))$("#pRest").click();
-  else if(cur>=0&&cur<FLAT.length){const ta=$("#pans");ta.value+=(ta.value?" ":"")+t;saveAns()}};
- rec.onend=()=>{if(micOn)try{rec.start()}catch(e){}};rec.start();$("#pStatus").textContent="語音辨識已開啟：說「下一題」換題，其他內容會記在回答欄"};
+/* ============ Typeless 手感錄音機＋Mac 地端免費 Whisper API ============ */
+const WHISPER_API=(location.origin==="https://event.bymyway.com")?"/api/bni-1on1/transcribe":"https://event.bymyway.com/api/bni-1on1/transcribe";
+let audioCtx=null;
+function getAudioCtx(){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return null;
+  if(!audioCtx)audioCtx=new AC();
+  if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+function playBeepStart(){
+  const ctx=getAudioCtx();if(!ctx)return;
+  const now=ctx.currentTime,osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.type="sine";osc.frequency.setValueAtTime(880,now);
+  gain.gain.setValueAtTime(0.001,now);
+  gain.gain.exponentialRampToValueAtTime(0.22,now+0.015);
+  gain.gain.exponentialRampToValueAtTime(0.001,now+0.13);
+  osc.connect(gain);gain.connect(ctx.destination);
+  osc.start(now);osc.stop(now+0.14);
+}
+function playDongStop(){
+  const ctx=getAudioCtx();if(!ctx)return;
+  const now=ctx.currentTime;
+  [660,440].forEach((freq,idx)=>{
+    const t=now+idx*0.09,osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type="sine";osc.frequency.setValueAtTime(freq,t);
+    gain.gain.setValueAtTime(0.001,t);
+    gain.gain.exponentialRampToValueAtTime(0.22,t+0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001,t+0.16);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start(t);osc.stop(t+0.17);
+  });
+}
+function fmtClock(sec){
+  const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+  const pad=x=>String(x).padStart(2,"0");
+  return h>0?`${h}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`;
+}
+function pickRecorderMime(){
+  if(typeof MediaRecorder==="undefined")return "";
+  const list=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"];
+  return list.find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+}
+function extFromMime(mime){
+  if(/mp4|m4a/i.test(mime))return ".m4a";
+  if(/ogg/i.test(mime))return ".ogg";
+  return ".webm";
+}
+
+let mediaRec=null,mediaStream=null,recChunks=[],recTimer=null,recStartMs=0;
+let pendingBlob=null,pendingMime="",pendingKey=null,isUploading=false;
+
+function setRecUI(mode){
+  const panel=$("#recPanel"),bStart=$("#pRecStart"),bStop=$("#pRecStop"),badge=$("#recBadge"),bRetry=$("#pRetry"),bSave=$("#pSaveAudio");
+  panel.classList.toggle("recording",mode==="recording");
+  bStart.hidden=(mode==="recording");
+  bStart.disabled=(mode==="uploading");
+  bStop.hidden=(mode!=="recording");
+  badge.hidden=(mode!=="recording");
+  bRetry.hidden=!(mode==="retry"&&pendingBlob);
+  bSave.hidden=!(mode==="retry"&&pendingBlob);
+}
+
+async function sendBlobForTranscription(){
+  if(!pendingBlob||isUploading)return;
+  isUploading=true;
+  setRecUI("uploading");
+  const sizeMb=(pendingBlob.size/(1024*1024)).toFixed(2);
+  $("#pStatus").textContent=`⏳ 正在辨識中…（音檔 ${sizeMb} MB，請稍候，錄音已暫存不會遺失）`;
+  live("正在辨識中，請稍候");
+  try{
+    const fd=new FormData();
+    const fname="bni1on1_"+Date.now()+extFromMime(pendingMime);
+    fd.append("audio",pendingBlob,fname);
+    fd.append("name",(profile.name||"").trim());
+    fd.append("company",(profile.company||"").trim());
+    fd.append("specialty",(profile.specialty||"").trim());
+    const resp=await fetch(WHISPER_API,{method:"POST",body:fd});
+    let data=null;
+    try{data=await resp.json()}catch(e){}
+    if(!resp.ok||!data||!data.ok){
+      const msg=(data&&data.detail)?data.detail:`伺服器回應狀態 ${resp.status}`;
+      throw new Error(msg);
+    }
+    const text=(data.text||"").trim();
+    if(!text){
+      $("#pStatus").textContent="⚠️ 沒有辨識到清楚語音，請確認麥克風音量，可按「🔄 重試送出」或重新錄音。";
+      live("沒有辨識到清楚語音");
+      setRecUI("retry");
+      return;
+    }
+    const targetKey=pendingKey||(cur>=0&&cur<FLAT.length?FLAT[cur].key:FLAT[0].key);
+    const prev=(ans[targetKey]||"").trim();
+    ans[targetKey]=prev?(prev+"\n"+text):text;
+    store.set("ans",ans);
+    if(cur>=0&&cur<FLAT.length&&FLAT[cur].key===targetKey){
+      $("#pans").value=ans[targetKey];
+    }
+    renderResult();
+    pendingBlob=null;pendingKey=null;
+    const sec=((data.elapsed_ms||0)/1000).toFixed(1);
+    $("#pStatus").textContent=`✅ 辨識完成（耗時 ${sec} 秒），已自動附加至回答欄並存檔！可繼續分段錄音補充。`;
+    live("辨識完成，已自動附加並存檔");
+    setRecUI("idle");
+  }catch(err){
+    $("#pStatus").textContent=`⚠️ 辨識暫時失敗（${err.message||"網路連線中斷"}）。錄音已完整保留在記憶體中不會遺失，請按「🔄 重試送出」！`;
+    live("辨識暫時失敗，錄音已保留，請按重試送出");
+    setRecUI("retry");
+  }finally{
+    isUploading=false;
+    if($("#pRecStart").disabled)$("#pRecStart").disabled=false;
+  }
+}
+
+$("#pRecStart").onclick=async()=>{
+  if(isUploading)return;
+  if(pendingBlob){
+    if(!confirm("上一筆錄音尚未成功送出辨識，開始新錄音會覆蓋它。確定要放棄上一筆並重新錄音嗎？"))return;
+    pendingBlob=null;pendingKey=null;
+  }
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==="undefined"){
+    $("#pStatus").textContent="這個瀏覽器不支援錄音功能，請改用最新版 Chrome、Edge 或 Safari。";
+    return;
+  }
+  if(cur<0||cur>=FLAT.length){cur=0;showQ()}
+  stopAll();
+  try{
+    mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  }catch(err){
+    $("#pStatus").textContent="無法取得麥克風權限，請在瀏覽器網址列允許麥克風後再試。";
+    return;
+  }
+  const mime=pickRecorderMime();
+  const opts={audioBitsPerSecond:32000};
+  if(mime)opts.mimeType=mime;
+  try{mediaRec=new MediaRecorder(mediaStream,opts)}catch(e){mediaRec=new MediaRecorder(mediaStream)}
+  pendingMime=mediaRec.mimeType||mime||"audio/webm";
+  pendingKey=FLAT[cur].key;
+  recChunks=[];
+  mediaRec.ondataavailable=ev=>{if(ev.data&&ev.data.size>0)recChunks.push(ev.data)};
+  mediaRec.onstop=()=>{
+    if(mediaStream){mediaStream.getTracks().forEach(t=>t.stop());mediaStream=null}
+    clearInterval(recTimer);recTimer=null;
+    pendingBlob=new Blob(recChunks,{type:pendingMime});
+    recChunks=[];
+    sendBlobForTranscription();
+  };
+  mediaRec.start(1000);
+  recStartMs=Date.now();
+  $("#recTime").textContent="00:00";
+  clearInterval(recTimer);
+  recTimer=setInterval(()=>{
+    const sec=Math.floor((Date.now()-recStartMs)/1000);
+    $("#recTime").textContent=fmtClock(sec);
+  },500);
+  playBeepStart();
+  setRecUI("recording");
+  $("#pStatus").textContent="🔴 錄音中：請安心慢慢說，中間停頓思考或喝水都不會中斷；講完請按「✅ 停止並送出辨識」。";
+  live("嗶，開始錄音");
+};
+
+$("#pRecStop").onclick=()=>{
+  if(!mediaRec||mediaRec.state==="inactive")return;
+  playDongStop();
+  $("#pStatus").textContent="⏳ 正在整理錄音檔並送出辨識…";
+  mediaRec.stop();
+};
+
+$("#pRetry").onclick=()=>sendBlobForTranscription();
+$("#pSaveAudio").onclick=()=>{
+  if(!pendingBlob)return;
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(pendingBlob);
+  a.download="bni1on1_備份錄音_"+Date.now()+extFromMime(pendingMime);
+  a.click();
+  live("已下載錄音備份");
+};
 
 /* ============ 結果 ============ */
 function renderResult(){const box=$("#resultList");box.innerHTML="";
@@ -593,7 +870,11 @@ function renderResult(){const box=$("#resultList");box.innerHTML="";
    d.appendChild(w);const ta=w.querySelector("textarea");ta.value=ans[key]||"";ta.addEventListener("input",()=>{ans[key]=ta.value;store.set("ans",ans)})});
   box.appendChild(d)})}
 renderResult();
-function exportText(){let t=`BNI 四表一卡｜${$("#nameIn").value}\n匯出時間：${new Date().toLocaleString("zh-TW")}\n（內容為本人口述，尚未確認者請再核對）\n`;
+function exportText(){
+ const who=(profile.name||"").trim()||"受訪者";
+ const co=(profile.company||"").trim();
+ const spec=(profile.specialty||"").trim();
+ let t=`BNI 四表一卡｜${who}${co?"｜"+co:""}${spec?"｜"+spec:""}\n匯出時間：${new Date().toLocaleString("zh-TW")}\n（內容為本人口述，尚未確認者請再核對）\n`;
  STAGES.forEach((s,i)=>{t+=`\n==== ${s.name} ====\n`;s.qs.forEach((q,k)=>{t+=`\n■ ${q.k}\n${ans[`${i}-${k}`]||"（尚未填寫）"}\n`})});return t}
 $("#dlTxt").onclick=()=>{const b=new Blob(["\ufeff"+exportText()],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="四表一卡.txt";a.click();live("已下載")};
 $("#printBtn").onclick=()=>window.print();
