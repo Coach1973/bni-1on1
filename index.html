@@ -266,7 +266,7 @@ body.hc .vdock.paused .vdock-btn{background:#7CFC9a;border-color:#7CFC9a;color:#
 <!-- ④ 演練 -->
 <section class="panel" id="practice" aria-labelledby="h-practice">
   <h1 id="h-practice">語音訪談演練</h1>
-  <p class="muted">按「開始 / 繼續」會朗讀題目。按「🎤 開始錄音」聽到「嗶」一聲就能安心一直講，中間停頓思考、喝水都不會中斷；講完按「✅ 停止並送出辨識」自動轉成台灣繁體中文並存檔（快捷鍵：<kbd>空白鍵</kbd> 下一題、<kbd>R</kbd> 再說一次、<kbd>B</kbd> 上一題）。</p>
+  <p class="muted">按「開始 / 繼續」或「下一題」後會自動朗讀題目，唸完會提示「接下來你會聽到一聲嗶，開始錄音」，接著自動嗶一聲開始計時；講完按「✅ 停止並送出辨識」就會轉成台灣繁體中文並存檔（快捷鍵：<kbd>空白鍵</kbd> 下一題、<kbd>R</kbd> 再說一次、<kbd>B</kbd> 上一題）。</p>
 
   <div class="card profile-card" aria-labelledby="h-profile-prac">
     <div class="profile-head">
@@ -670,17 +670,33 @@ function showQ(){const pq=$("#pq"),ta=$("#pans");
  const f=FLAT[cur];pq.textContent=f.q.t;$("#phint").textContent=f.q.f?"追問方向："+f.q.f:"";
  ta.disabled=false;ta.value=ans[f.key]||"";$("#pinfo").textContent=`${f.label}｜第 ${cur+1} / ${FLAT.length} 題`;
  $("#pbar").style.width=((cur)/FLAT.length*100)+"%";store.set("cur",cur)}
-function sayQ(){if(cur>=0&&cur<FLAT.length)speak(FLAT[cur].q.t)}
+const AUTO_REC_CUE="接下來你會聽到一聲嗶，開始錄音。如果你講完的話，請按停止並送出辨識。";
+function sayQ(autoRec=true){
+ if(cur<0||cur>=FLAT.length)return;
+ speak(FLAT[cur].q.t,()=>{
+  if(autoRec&&$("#practice").classList.contains("on")){
+   speak(AUTO_REC_CUE,()=>{
+    if($("#practice").classList.contains("on"))startRecording(true);
+   });
+  }
+ });
+}
 function saveAns(){if(cur>=0&&cur<FLAT.length){ans[FLAT[cur].key]=$("#pans").value;store.set("ans",ans);renderResult()}}
 $("#pans").addEventListener("input",saveAns);
-function next(){saveAns();if(cur<0)cur=0;else if(cur<FLAT.length)cur++;
+function stopActiveRecordingIfAny(){
+ if(mediaRec&&mediaRec.state==="recording"){
+  playDongStop();
+  mediaRec.stop();
+ }
+}
+function next(){getAudioCtx();stopActiveRecordingIfAny();saveAns();if(cur<0)cur=0;else if(cur<FLAT.length)cur++;
  const prevStage=cur>0&&cur<FLAT.length&&FLAT[cur].stage!==FLAT[cur-1].stage;
- showQ();if(prevStage)speak("第"+(FLAT[cur].stage)+"站完成。接下來是"+FLAT[cur].label+"。",sayQ);else sayQ();$("#pStatus").textContent="下一題"}
-$("#pStart").onclick=()=>{if(cur<0)cur=0;showQ();sayQ();$("#pStatus").textContent="開始"};
+ showQ();if(prevStage)speak("第"+(FLAT[cur].stage)+"站完成。接下來是"+FLAT[cur].label+"。",()=>sayQ(true));else sayQ(true);$("#pStatus").textContent="朗讀題目中，唸完將自動嗶一聲開始錄音…"}
+$("#pStart").onclick=()=>{getAudioCtx();if(cur<0)cur=0;showQ();sayQ(true);$("#pStatus").textContent="朗讀題目中，唸完將自動嗶一聲開始錄音…"};
 $("#pNext").onclick=next;
-$("#pAgain").onclick=()=>{sayQ();$("#pStatus").textContent="再說一次"};
-$("#pBack").onclick=()=>{saveAns();if(cur>0){cur--;showQ();sayQ()}};
-$("#pRest").onclick=()=>{saveAns();stopAll();speak("好的，先休息一下。進度已經保存，想繼續時按開始。");$("#pStatus").textContent="休息中，進度已保存"};
+$("#pAgain").onclick=()=>{getAudioCtx();stopActiveRecordingIfAny();sayQ(true);$("#pStatus").textContent="再說一次，唸完將自動嗶一聲開始錄音…"};
+$("#pBack").onclick=()=>{getAudioCtx();stopActiveRecordingIfAny();saveAns();if(cur>0){cur--;showQ();sayQ(true);$("#pStatus").textContent="上一題，唸完將自動嗶一聲開始錄音…"}};
+$("#pRest").onclick=()=>{stopActiveRecordingIfAny();saveAns();stopAll();speak("好的，先休息一下。進度已經保存，想繼續時按開始。");$("#pStatus").textContent="休息中，進度已保存"};
 document.addEventListener("keydown",e=>{if(!$("#practice").classList.contains("on"))return;if(["TEXTAREA","INPUT"].includes(document.activeElement.tagName))return;
  if(e.code==="Space"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();next()}
  else if(e.key==="r"||e.key==="R")$("#pAgain").click();else if(e.key==="b"||e.key==="B")$("#pBack").click()});
@@ -799,9 +815,17 @@ async function sendBlobForTranscription(){
   }
 }
 
-$("#pRecStart").onclick=async()=>{
-  if(isUploading)return;
+async function startRecording(autoTriggered=false){
+  if(mediaRec&&mediaRec.state==="recording")return;
+  if(isUploading){
+    if(autoTriggered)$("#pStatus").textContent="⏳ 上一題仍在辨識中，完成後請按「🎤 開始錄音」。";
+    return;
+  }
   if(pendingBlob){
+    if(autoTriggered){
+      $("#pStatus").textContent="⚠️ 上一筆錄音尚未成功送出辨識，請先按「🔄 重試送出」或手動按「🎤 開始錄音」。";
+      return;
+    }
     if(!confirm("上一筆錄音尚未成功送出辨識，開始新錄音會覆蓋它。確定要放棄上一筆並重新錄音嗎？"))return;
     pendingBlob=null;pendingKey=null;
   }
@@ -814,7 +838,9 @@ $("#pRecStart").onclick=async()=>{
   try{
     mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   }catch(err){
-    $("#pStatus").textContent="無法取得麥克風權限，請在瀏覽器網址列允許麥克風後再試。";
+    $("#pStatus").textContent=autoTriggered
+      ?"請按一下「🎤 開始錄音」並允許麥克風權限即可開始錄音。"
+      :"無法取得麥克風權限，請在瀏覽器網址列允許麥克風後再試。";
     return;
   }
   const mime=pickRecorderMime();
@@ -844,7 +870,9 @@ $("#pRecStart").onclick=async()=>{
   setRecUI("recording");
   $("#pStatus").textContent="🔴 錄音中：請安心慢慢說，中間停頓思考或喝水都不會中斷；講完請按「✅ 停止並送出辨識」。";
   live("嗶，開始錄音");
-};
+}
+
+$("#pRecStart").onclick=()=>startRecording(false);
 
 $("#pRecStop").onclick=()=>{
   if(!mediaRec||mediaRec.state==="inactive")return;
