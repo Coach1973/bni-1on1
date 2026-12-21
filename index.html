@@ -160,15 +160,15 @@ body.hc .vdock.paused .vdock-btn{background:#7CFC9a;border-color:#7CFC9a;color:#
     <div class="profile-grid">
       <div>
         <label for="homeName"><b>姓名</b></label>
-        <input type="text" id="homeName" data-profile="name" placeholder="例如：吳大樹" autocomplete="name">
+        <input type="text" id="homeName" data-profile="name" placeholder="例如：王小明" autocomplete="name">
       </div>
       <div>
         <label for="homeCo"><b>公司名</b></label>
-        <input type="text" id="homeCo" data-profile="company" placeholder="例如：海餅乾俱樂部" autocomplete="organization">
+        <input type="text" id="homeCo" data-profile="company" placeholder="例如：你的公司或工作室名稱" autocomplete="organization">
       </div>
       <div>
         <label for="homeSpec"><b>專業別</b></label>
-        <input type="text" id="homeSpec" data-profile="specialty" placeholder="例如：企業 AI 轉型顧問">
+        <input type="text" id="homeSpec" data-profile="specialty" placeholder="例如：室內設計">
       </div>
     </div>
   </div>
@@ -224,11 +224,11 @@ body.hc .vdock.paused .vdock-btn{background:#7CFC9a;border-color:#7CFC9a;color:#
   <h1 id="h-prompt">AI 記者指令（整份複製）</h1>
   <p class="muted">融合三堂「一對一」教學影片的觀念，已內建四站題庫與「下一題」規則。</p>
   <label for="nameIn">受訪者姓名</label>
-  <input type="text" id="nameIn" data-profile="name" placeholder="例如：吳大樹" value="">
+  <input type="text" id="nameIn" data-profile="name" placeholder="例如：王小明" value="">
   <label for="coIn">公司名稱</label>
-  <input type="text" id="coIn" data-profile="company" placeholder="例如：海餅乾俱樂部" value="">
+  <input type="text" id="coIn" data-profile="company" placeholder="例如：你的公司或工作室名稱" value="">
   <label for="catIn">專業別（類別）</label>
-  <input type="text" id="catIn" data-profile="specialty" placeholder="例如：企業 AI 轉型顧問" value="">
+  <input type="text" id="catIn" data-profile="specialty" placeholder="例如：室內設計" value="">
   <label for="jobIn">職稱／職業（選填）</label>
   <input type="text" id="jobIn" placeholder="例如：創辦人、顧問（可留空）" value="">
   <div class="row">
@@ -277,15 +277,15 @@ body.hc .vdock.paused .vdock-btn{background:#7CFC9a;border-color:#7CFC9a;color:#
     <div class="profile-grid">
       <div>
         <label for="pracName"><b>姓名</b></label>
-        <input type="text" id="pracName" data-profile="name" placeholder="例如：吳大樹" autocomplete="name">
+        <input type="text" id="pracName" data-profile="name" placeholder="例如：王小明" autocomplete="name">
       </div>
       <div>
         <label for="pracCo"><b>公司名</b></label>
-        <input type="text" id="pracCo" data-profile="company" placeholder="例如：海餅乾俱樂部" autocomplete="organization">
+        <input type="text" id="pracCo" data-profile="company" placeholder="例如：你的公司或工作室名稱" autocomplete="organization">
       </div>
       <div>
         <label for="pracSpec"><b>專業別</b></label>
-        <input type="text" id="pracSpec" data-profile="specialty" placeholder="例如：企業 AI 轉型顧問">
+        <input type="text" id="pracSpec" data-profile="specialty" placeholder="例如：室內設計">
       </div>
     </div>
   </div>
@@ -551,18 +551,10 @@ function buildPrompt(){
 const n=(profile.name||"").trim()||"受訪者",c=(profile.specialty||"").trim(),co=(profile.company||"").trim(),j=(jobExtra||"").trim();
 const hasPreFilled=Boolean((profile.name||"").trim()||(profile.company||"").trim()||(profile.specialty||"").trim());
 const scope=getScopeStages();
-const isXzc=n.includes("哲誠");
 const scopeNote=scope.isAll
 ?"本次目標：依序完成全部四站，產出完整 BNI「四表一卡」。"
 :`本次只進行「${scope.items[0].s.name}」（單站分段訪談）。完成本站所有題目並口頭摘要請本人確認後即可收尾，不要主動進入其他站。`;
-const bgNote=isXzc
-?`\n【公開人物背景參考（僅供暖場提問，絕不預填為答案）】
-公開資料提到 ${n} 3 歲接觸電子琴、6 歲正式學琴，14 歲以〈天黑黑〉獲得國際身心障礙青年音樂家首獎，曾赴奧地利深造，回國後從街頭藝人重新出發，長期參與《彈琴說愛》與《聲聲不息》等演出與生命教育分享。
-以上內容只能拿來當「問句暖場」（例如好奇他人生中某個階段的感受），絕對不能直接寫進表格當成已確認答案。\n`
-:"";
-const warmupLine=isXzc
-?"先用一小段親切暖場（可輕輕引用公開背景中的一個點，例如從小接觸音樂的經歷，但務必用問句好奇提問，不當成已確認事實），再依序進行："
-:"先用一小段親切暖場（例如好奇他是怎麼踏入這份專業的，只用問句不預設立場），再依序進行：";
+const warmupLine="先用一小段親切暖場（例如好奇他是怎麼踏入這份專業的，只用問句不預設立場），再依序進行：";
 const profileSummaryLine=`發言人：${n}｜公司名稱：${co||"（待口述）"}｜專業別：${c||"（待口述）"}${j?"｜職稱／職業："+j:""}`;
 const nameGuardLine=hasPreFilled
 ?"已填好的姓名、公司名、專業別直接照用；只有聊到後面新出現的人名或公司名（例如最近十位客戶）時，才順口確認一次字，不要重複追問已填好的基本資料。"
@@ -573,8 +565,7 @@ let p=`你現在是「BNI AI 一對一訪談室」的專屬記者，要用【語
 【受訪者基本資料】
 ${profileSummaryLine}
 ${nameGuardLine}
-受訪者可能是視障者，完全靠聽與說。請不要提到「請看畫面」「點選」「打勾」等視覺用語；任何選項都用口語念出來。
-${bgNote}
+受訪者用聽與說溝通。請不要提到「請看畫面」「點選」「打勾」等視覺用語；任何選項都用口語念出來。
 【不可違反的訪談規則】
 1. 一次只問一個主要問題。問完就安靜等待，不催促、不搶話、不替他回答，並在正式開始時告訴他：「我不會催你，慢慢想、慢慢說。」
 2. 【最重要】只有聽到本人明確說「下一題」，才可以進入下一個正式題目。他回答完，你可以簡短回應與溫柔追問（最多 1～2 次），但不可以自己認定結束而換題。
@@ -622,11 +613,9 @@ return p}
 function buildShort(){
 const n=(profile.name||"").trim()||"受訪者",co=(profile.company||"").trim(),c=(profile.specialty||"").trim();
 const scope=getScopeStages();
-const isXzc=n.includes("哲誠");
 const scopeNote=scope.isAll?"完成 BNI 四表一卡。":`本次只進行「${scope.items[0].s.name}」。`;
-const bgShort=isXzc?"（公開資料提到他從小學琴並長期演出與生命教育，僅供問句暖場，不預填答案。）":"";
 const preInfo=(co||c)?`（公司：${co||"待口述"}｜專業別：${c||"待口述"}）`:"";
-let p=`你是溫柔有耐心的 BNI 訪談記者，用台灣繁體中文口語，以語音訪談 ${n}${preInfo}（可能是視障者，請勿用「請看畫面」等視覺用語），${scopeNote}${bgShort}\n規則：1.一次只問一個主要問題，不催促、不搶話。2.只有聽到本人說「下一題」才可進下一題；回答後最多簡短追問 1～2 次。3.聽不清楚就請再說一次，不猜。4.口令：再說一次＝重唸；讓我想一下＝安靜等待；我想補充；剛才說錯了；休息一下＝暫停並報進度。5.已填好的姓名、公司名、專業別直接照用；只有聊到後面新出現的人名或公司名（例如最近十位客戶）才順口確認一次字。6.每站結束口頭摘要請本人確認。7.每次說話最多 3 句、口語自然、不念符號與清單。\n卡關追問（答太短或偏題才用）：工作只講1個→打工兼職都列（套圈圈）；配偶含糊→簡單明確更有安全感；孩子只講人數→問年齡學校；愛好與興趣分開（高頻 vs 偶爾）；居住地從小問到現在；十位客戶只寫已服務且最拿手的（80/20）；多副業→提醒一人一專業不踩線；Dance Card 5～9 題追問到具體話術與怎麼回應誤解（像保固一樣教會夥伴當 Top Sales）。\n題目順序：\n`;
+let p=`你是溫柔有耐心的 BNI 訪談記者，用台灣繁體中文口語，以語音訪談 ${n}${preInfo}（請勿用「請看畫面」等視覺用語，選項都用口語念出來），${scopeNote}\n規則：1.一次只問一個主要問題，不催促、不搶話。2.只有聽到本人說「下一題」才可進下一題；回答後最多簡短追問 1～2 次。3.聽不清楚就請再說一次，不猜。4.口令：再說一次＝重唸；讓我想一下＝安靜等待；我想補充；剛才說錯了；休息一下＝暫停並報進度。5.已填好的姓名、公司名、專業別直接照用；只有聊到後面新出現的人名或公司名（例如最近十位客戶）才順口確認一次字。6.每站結束口頭摘要請本人確認。7.每次說話最多 3 句、口語自然、不念符號與清單。\n卡關追問（答太短或偏題才用）：工作只講1個→打工兼職都列（套圈圈）；配偶含糊→簡單明確更有安全感；孩子只講人數→問年齡學校；愛好與興趣分開（高頻 vs 偶爾）；居住地從小問到現在；十位客戶只寫已服務且最拿手的（80/20）；多副業→提醒一人一專業不踩線；Dance Card 5～9 題追問到具體話術與怎麼回應誤解（像保固一樣教會夥伴當 Top Sales）。\n題目順序：\n`;
 scope.items.forEach(({s})=>{p+=s.name+"："+s.qs.map(q=>q.k).join("、")+"\n"});
 if(scope.isAll||scope.items[0].i===3){
 p+="Dance Card 九題請依序問：1.產品與服務 2.與競爭對手的不同 3.目標市場與主力客群 4.尚未加入分會的業務人脈圈 5.聽到什麼話代表有引薦機會 6.一句好的開場白 7.如何衡量引薦品質 8.什麼是不合適的引薦 9.一般人的誤解與如何回應。";
@@ -907,7 +896,7 @@ function exportText(){
  STAGES.forEach((s,i)=>{t+=`\n==== ${s.name} ====\n`;s.qs.forEach((q,k)=>{t+=`\n■ ${q.k}\n${ans[`${i}-${k}`]||"（尚未填寫）"}\n`})});return t}
 $("#dlTxt").onclick=()=>{const b=new Blob(["\ufeff"+exportText()],{type:"text/plain;charset=utf-8"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="四表一卡.txt";a.click();live("已下載")};
 $("#printBtn").onclick=()=>window.print();
-$("#clearBtn").onclick=()=>{if(confirm("確定清除所有回答嗎？")){Object.keys(ans).forEach(k=>delete ans[k]);store.set("ans",ans);cur=-1;store.set("cur",-1);renderResult();showQ();live("已清除")}};
+$("#clearBtn").onclick=()=>{if(confirm("確定清除所有回答與基本資料，換下一位使用嗎？")){Object.keys(ans).forEach(k=>delete ans[k]);store.set("ans",ans);cur=-1;store.set("cur",-1);profile.name="";profile.company="";profile.specialty="";store.set("profile",profile);jobExtra="";store.set("jobExtra","");syncProfileInputs();renderResult();showQ();live("已清除，可以換下一位使用")}};
 
 /* ============ 三堂課 ============ */
 (function(){const box=$("#lessonList");LESSONS.forEach(L=>{const d=document.createElement("details");d.open=L.v==="上";
